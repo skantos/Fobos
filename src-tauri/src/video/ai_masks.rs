@@ -208,7 +208,8 @@ fn mask_for(
         (None, AiMaskModel::Sky) => {
             generate_sky_mask(&state.ai_state, models, key, image, IDENTITY, None).and_then(to_json)
         }
-        (None, _) => generate_foreground_mask(models, image, IDENTITY, None).and_then(to_json),
+        (None, _) => generate_foreground_mask(&state.ai_state, models, image, IDENTITY, None)
+            .and_then(to_json),
     }
 }
 

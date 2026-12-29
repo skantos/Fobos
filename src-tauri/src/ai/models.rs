@@ -1,9 +1,12 @@
 use crate::ai::processing::{CachedDepthMap, Esam3Features, ImageEmbeddings};
 use crate::app::state::AppState;
+use crate::decode::gpu_fallback::current_identity;
 use crate::effects::maps::EffectMapKind;
 use crate::masks::face::FaceAnalysis;
 use crate::render::gpu::context::get_or_init_gpu_context;
+use crate::render::gpu::fallback::{load_record, store_record};
 use anyhow::Result;
+use image::GrayImage;
 use ndarray::{Array, IxDyn};
 use once_cell::sync::OnceCell;
 use ort::editor::{Graph, Model, Node, ONNX_DOMAIN, Opset};
@@ -167,7 +170,18 @@ const NORMAL_SHA256: &str = "d4988433cfffb7ee2f5a4c75a7ffc59ad61035c0c1e06c380d3
 
 type Shared<T> = Arc<Mutex<T>>;
 
-static GPU_FAILED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+const GPU_FAILURE_FILE: &str = "ai_gpu_failure.json";
+
+#[derive(Serialize, Deserialize, Default)]
+struct GpuFailures {
+    gpu: String,
+    suspected: HashSet<PathBuf>,
+    confirmed: HashSet<PathBuf>,
+    #[serde(skip)]
+    session: HashSet<PathBuf>,
+}
+
+static GPU_FAILURES: Mutex<Option<GpuFailures>> = Mutex::new(None);
 
 const EFFECT_MAP_IDLE: Duration = Duration::from_secs(30);
 
@@ -657,8 +671,39 @@ pub const INVALID_OUTPUT: &str = "The AI model returned invalid values";
 
 pub const CANCELLED: &str = "Task cancelled";
 
+fn gpu_failures<T>(run: impl FnOnce(&mut GpuFailures) -> T) -> T {
+    let mut failures = GPU_FAILURES.lock().unwrap();
+    run(failures.get_or_insert_with(|| {
+        let gpu = current_identity().unwrap_or_default();
+        load_record::<GpuFailures>(GPU_FAILURE_FILE)
+            .filter(|failures| failures.gpu == gpu)
+            .unwrap_or_else(|| GpuFailures {
+                gpu,
+                ..Default::default()
+            })
+    }))
+}
+
 fn gpu_failed(model_path: &Path) -> bool {
-    GPU_FAILED.lock().unwrap().iter().any(|p| p == model_path)
+    gpu_failures(|failures| {
+        failures.confirmed.contains(model_path) || failures.session.contains(model_path)
+    })
+}
+
+impl GpuFailures {
+    fn failed(&mut self, model_path: &Path) {
+        if !self.suspected.insert(model_path.to_path_buf()) {
+            self.confirmed.insert(model_path.to_path_buf());
+        }
+        self.session.insert(model_path.to_path_buf());
+        store_record(GPU_FAILURE_FILE, Some(&*self));
+    }
+
+    fn succeeded(&mut self, model_path: &Path) {
+        if self.suspected.remove(model_path) {
+            store_record(GPU_FAILURE_FILE, Some(&*self));
+        }
+    }
 }
 
 impl ModelSession {
@@ -666,7 +711,10 @@ impl ModelSession {
         if let Some(fallback) = &self.cpu_fallback {
             if !gpu_failed(&fallback.model_path) {
                 match infer(&mut self.session) {
-                    Ok(output) => return Ok(output),
+                    Ok(output) => {
+                        gpu_failures(|failures| failures.succeeded(&fallback.model_path));
+                        return Ok(output);
+                    }
                     Err(e) if e.to_string() == CANCELLED => return Err(e),
                     Err(e) => {
                         log::warn!(
@@ -674,7 +722,7 @@ impl ModelSession {
                             fallback.model_path.display(),
                             e
                         );
-                        GPU_FAILED.lock().unwrap().push(fallback.model_path.clone());
+                        gpu_failures(|failures| failures.failed(&fallback.model_path));
                     }
                 }
             }
@@ -1095,7 +1143,8 @@ pub fn reset_ai_sessions(ai_state_mutex: &Mutex<Option<AiState>>) {
         ai_state.release_sessions();
     }
     PARKED_SESSIONS.lock().unwrap().clear();
-    GPU_FAILED.lock().unwrap().clear();
+    *GPU_FAILURES.lock().unwrap() = None;
+    store_record::<GpuFailures>(GPU_FAILURE_FILE, None);
     SESSION_GENERATION.fetch_add(1, Ordering::Relaxed);
 }
 
@@ -1879,6 +1928,7 @@ pub struct AiState {
     pub clip_models: Option<Arc<ClipModels>>,
     pub embeddings: Option<ImageEmbeddings>,
     pub esam3_features: Option<Arc<Esam3Features>>,
+    pub foreground: Option<(blake3::Hash, Arc<GrayImage>)>,
     pub face_analysis: Option<Arc<FaceAnalysis>>,
     pub depth_map: Option<CachedDepthMap>,
     last_used: [Option<Instant>; 4],

@@ -75,7 +75,7 @@ fn identity(context: &DecodeGpu) -> String {
     gpu_identity(&context.adapter)
 }
 
-fn current_identity() -> Option<String> {
+pub fn current_identity() -> Option<String> {
     let handle = app_handle()?;
     let context = current_gpu_context(&handle.state::<AppState>())?;
     Some(gpu_identity(&adapter_label(&context.adapter)))

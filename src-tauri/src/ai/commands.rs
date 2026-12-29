@@ -171,17 +171,43 @@ fn check_cancelled(guard: &Option<AiTaskGuard>) -> Result<(), String> {
     Ok(())
 }
 
-pub fn generate_foreground_mask(
+fn cached_foreground(
+    ai_state: &Mutex<Option<AiState>>,
     models: &AiModels,
     warped_image: &DynamicImage,
-    transform: MaskTransform,
-    ai_source: Option<String>,
-) -> Result<AiForegroundMaskParameters, String> {
+) -> Result<Arc<GrayImage>, String> {
+    let content = blake3::hash(warped_image.as_bytes());
+    if let Some((_, mask)) = ai_state
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|s| s.foreground.clone())
+        .filter(|(cached, _)| *cached == content)
+    {
+        return Ok(mask);
+    }
+
     let mask = run_birefnet_model(
         warped_image,
         &*models.birefnet().map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())?;
+    let mask = Arc::new(mask);
+
+    if let Some(state) = ai_state.lock().unwrap().as_mut() {
+        state.foreground = Some((content, mask.clone()));
+    }
+    Ok(mask)
+}
+
+pub fn generate_foreground_mask(
+    ai_state: &Mutex<Option<AiState>>,
+    models: &AiModels,
+    warped_image: &DynamicImage,
+    transform: MaskTransform,
+    ai_source: Option<String>,
+) -> Result<AiForegroundMaskParameters, String> {
+    let mask = cached_foreground(ai_state, models, warped_image)?;
     if mask.iter().all(|&v| v < 128) {
         return Err(NO_FOREGROUND_FOUND.to_string());
     }
@@ -622,8 +648,14 @@ pub async fn generate_ai_foreground_mask(
         orientation_steps,
     };
     let params = mask_command_result(
-        generate_foreground_mask(&models, &warped_image, transform, ai_source.clone())
-            .and_then(to_json),
+        generate_foreground_mask(
+            &state.ai_state,
+            &models,
+            &warped_image,
+            transform,
+            ai_source.clone(),
+        )
+        .and_then(to_json),
         transform,
         ai_source,
     )?;

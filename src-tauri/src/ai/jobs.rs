@@ -373,6 +373,16 @@ fn copy_mask_result(kind: MaskKind, target: &mut Value, result: &Value) {
     }
 }
 
+pub fn without_ai_results(adjustments: &Value) -> Value {
+    let mut adjustments = adjustments.clone();
+    for (_, sub_mask) in ai_sub_masks_mut(&mut adjustments) {
+        if let Some(params) = sub_mask["parameters"].as_object_mut() {
+            params.retain(|key, _| !MASK_RESULT_KEYS.contains(&key.as_str()));
+        }
+    }
+    adjustments
+}
+
 pub fn reconcile_ai_results(
     incoming: &mut Value,
     existing: &Value,
@@ -1160,10 +1170,14 @@ fn generate_mask(
         commands::ai_cache_key(&parse_virtual_path(path).0.to_string_lossy(), adjustments);
 
     let result = match kind {
-        MaskKind::Foreground => {
-            commands::generate_foreground_mask(&models, warped_image, transform, ai_source.clone())
-                .and_then(commands::to_json)
-        }
+        MaskKind::Foreground => commands::generate_foreground_mask(
+            &state.ai_state,
+            &models,
+            warped_image,
+            transform,
+            ai_source.clone(),
+        )
+        .and_then(commands::to_json),
         MaskKind::Sky => commands::generate_sky_mask(
             &state.ai_state,
             &models,
