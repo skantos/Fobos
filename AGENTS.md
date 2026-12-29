@@ -1,6 +1,6 @@
 # AGENTS.md
 
-RapidRAW is a GPU-accelerated, non-destructive RAW photo editor built with Tauri v2. The frontend is React, TypeScript, Zustand and Tailwind v4 (`src/`), and the backend is Rust with wgpu and ONNX Runtime (`src-tauri/`).
+Fobos is a GPU-accelerated, non-destructive RAW photo editor for Linux and Windows, based on [RapidRAW](https://github.com/CyberTimon/RapidRAW) and built with Tauri v2. The frontend is React, TypeScript, Zustand and Tailwind v4 (`src/`), and the backend is Rust with wgpu and ONNX Runtime (`src-tauri/`).
 
 ## How to contribute
 
@@ -33,7 +33,7 @@ The maintainer reviews every PR by hand. Good ideas often get rewritten or rejec
 
 ## Lessons from development
 
-- Check processing changes by rendering before and after with the CLI: `RapidRAW export <image> --output out.tiff --format tiff --tiff-bit-depth 16 --adjustments adj.json`, where `adj.json` is an adjustments object that overrides the sidecar. Optimizations should produce byte-identical files. Export can rewrite old sidecars, so render copies of real photos.
+- Check processing changes by rendering before and after with the CLI: `fobos export <image> --output out.tiff --format tiff --tiff-bit-depth 16 --adjustments adj.json`, where `adj.json` is an adjustments object that overrides the sidecar. Optimizations should produce byte-identical files. Export can rewrite old sidecars, so render copies of real photos.
 - Colour maths takes primaries, matrices and luma from `src-tauri/src/render/color_space.rs`. The working space is Rec.2020, but maths that depends on single channels (min/max channel, per-channel curves, channel ratios) runs on sRGB-referenced values so existing edits keep their look.
 - WGSL: on some Vulkan drivers `%` with a negative dividend behaves like `abs(a) % m`, so keep the dividend positive. Initialise `var`s declared inside loops explicitly. Dynamically indexed local arrays spill to slow memory. FXC (DX12) rejects writes to a vector component by dynamic index.
 - Sidecar writes are synchronous Tauri commands on purpose, because the frontend relies on their order (a save followed by a paste or preset). Async readers need a guard against stale responses.

@@ -314,7 +314,7 @@ export default function MainLibrary(props: MainLibraryProps) {
     let cancelled = false;
     const checkVersion = async () => {
       try {
-        const response = await fetch('https://api.github.com/repos/CyberTimon/RapidRAW/releases/latest');
+        const response = await fetch('https://api.github.com/repos/skantos/fobos/releases/latest');
         if (!response.ok) {
           console.error('Failed to fetch latest release info from GitHub.');
           return;
@@ -475,7 +475,7 @@ export default function MainLibrary(props: MainLibraryProps) {
                             }`}
                             onClick={() => {
                               if (isUpdateAvailable) {
-                                open('https://www.getrapidraw.com/download');
+                                open('https://github.com/skantos/fobos/releases');
                               }
                             }}
                             data-tooltip={
@@ -499,21 +499,12 @@ export default function MainLibrary(props: MainLibraryProps) {
                         <span>-</span>
                         <p>
                           <a
-                            href="https://ko-fi.com/cybertimon"
-                            className="hover:underline"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {t('library.splash.donate')}
-                          </a>
-                          <span className="mx-1">{t('library.splash.or')}</span>
-                          <a
                             href="https://github.com/CyberTimon/RapidRAW"
                             className="hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            {t('library.splash.contribute')}
+                            {t('library.splash.basedOn')}
                           </a>
                         </p>
                       </div>

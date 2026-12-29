@@ -648,19 +648,13 @@
       "comingSoon": "Netrukus",
       "connection": {
         "backendLabel": "DI posistemė:",
-        "builtinDesc": "Naudojamas bazinis integruotas DI. Nustatymuose pasirinkite „Debesis“ arba „AI Connector“ generatyviniam objektų pakeitimui.",
+        "builtinDesc": "Naudojamas bazinis integruotas DI. Nustatymuose pasirinkite „AI Connector“ generatyviniam objektų pakeitimui.",
         "builtinLabel": "Integruotas DI:",
-        "cloudLabel": "Debesijos DI:",
         "connectorConnectedDesc": "Prisijungta prie vietinės generatyvinės posistemės.",
         "connectorDisconnectedDesc": "Galimas tik paprastas objektų šalinimas (inpainting). Paleiskite savo vietinį serverį.",
         "connectorLabel": "DI jungtis (AI Connector):",
-        "loginRequiredDesc": "Prisijunkite nustatymuose, kad naudotumėte debesijos DI.",
-        "monthlyUsage": "Mėnesio naudojimas",
         "notDetected": "Neaptikta",
-        "notLoggedIn": "Neprisijungta",
-        "proRequiredDesc": "Reikalinga „Pro“ prenumerata. Atnaujinkite planą nustatymuose.",
-        "ready": "Paruošta",
-        "upgradeRequired": "Reikalingas plano atnaujinimas"
+        "ready": "Paruošta"
       },
       "createNewTitle": "Sukurti naują generatyvinį redagavimą",
       "createNewTooltip": "Sukurti naują „{{name}}“ redagavimą",
@@ -730,7 +724,7 @@
         "inpaintFast": "Greitas",
         "inpaintFastTooltip": "Greitas mažų dėmių ir paprastų fonų užpildymas",
         "inpaintGenerative": "Generatyvinis",
-        "inpaintGenerativeSetup": "Nustatymuose sukonfigūruokite „Debesis“ arba „AI Connector“",
+        "inpaintGenerativeSetup": "Nustatymuose sukonfigūruokite „AI Connector“",
         "inpaintGenerativeTooltip": "Užpildo pažymėtą sritį nauju DI sukurtu turiniu",
         "inpaintObject": "Objektas",
         "inpaintObjectSetup": "Nustatymuose, skiltyje „{{provider}}“, įjunkite „{{setting}}“",
@@ -1096,7 +1090,8 @@
       },
       "title": "Išankstiniai nustatymai",
       "toasts": {
-        "importFailed": "Nepavyko importuoti {{fileName}}: {{error}}"
+        "importFailed": "Nepavyko importuoti {{fileName}}: {{error}}",
+        "importIncomplete": "{{fileName}}: kai kurių kaukių nepavyko visiškai konvertuoti: {{masks}}"
       },
       "tooltips": {
         "explore": "Tyrinėti bendruomenės nustatymus",
@@ -1687,6 +1682,7 @@
     },
     "splash": {
       "addFolder": "Pridėti aplanką",
+      "basedOn": "Sukurta RapidRAW pagrindu",
       "brand": "RapidRAW",
       "continueSession": "Tęsti seansą",
       "contribute": "Prisidėti GitHub platformoje",
@@ -1931,7 +1927,7 @@
         "smartAsAlbums": "Išmanieji albumai, išsaugoti kaip įprasti"
       },
       "startFromEdits": "Pradėti nuo Lightroom pakeitimų",
-      "startFromEditsTooltip": "RapidRAW dar neredaguotos nuotraukos pradeda nuo Lightroom pakeitimų, įskaitant apkirpimą ir ištiesinimą. Kaukės, dėmių šalinimas, objektyvo korekcijos ir fotoaparato profiliai neperkeliami.",
+      "startFromEditsTooltip": "RapidRAW dar neredaguotos nuotraukos pradeda nuo Lightroom pakeitimų, įskaitant apkirpimą, ištiesinimą ir kaukes. Dėmių šalinimas, objektyvo korekcijos ir fotoaparato profiliai neperkeliami.",
       "warnings_one": "{{count}} įspėjimas",
       "warnings_few": "{{count}} įspėjimai",
       "warnings_many": "{{count}} įspėjimo",
@@ -2866,29 +2862,6 @@
           "description": "Paslepia visus DI valdiklius. Esami DI pakeitimai vis tiek atvaizduojami.",
           "title": "Be DI (AI-Free)"
         },
-        "cloud": {
-          "description": "Su prenumerata generatyvinius pakeitimus vykdo RapidRAW serveriuose. Tie patys rezultatai kaip nuosavame serveryje, be diegimo ir galingos GPU. Kartu paremiate projektą.",
-          "signedIn": {
-            "active": "Debesijos prenumerata aktyvi",
-            "inactive": "Nėra aktyvios prenumeratos",
-            "logout": "Atsijungti",
-            "manage": "Valdyti",
-            "usage": "Mėnesio naudojimas",
-            "usageStats": "{{requests}} / {{limit}} užklausų"
-          },
-          "signedOut": {
-            "noAccount": "Neturite paskyros?",
-            "signup": "Registruokitės svetainėje",
-            "upgradeBtn": "Užsisakyti svetainėje",
-            "upgradeDesc": "Norint naudotis debesijos DI funkcijomis, reikalinga „Cloud“ prenumerata."
-          },
-          "statuses": {
-            "connecting": "Jungiamasi…",
-            "retry": "Bandyti jungtis iš naujo",
-            "unsupported": "Prisijungimas prie debesijos šiuo metu pasiekiamas tik kompiuteriuose."
-          },
-          "title": "Debesijos paslauga"
-        },
         "connector": {
           "address": "DI jungties (AI Connector) adresas",
           "addressDesc": "Veikiančio AI Connector adresas ir prievadas.",
@@ -2909,7 +2882,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "Be DI",
-          "cloud": "Debesis",
           "cpu": "Integruotas"
         },
         "title": "Generatyvinis DI"
@@ -3127,6 +3099,7 @@
         "negpy": "Už įkvėpimą kuriant negatyvų konvertavimo logiką.",
         "nind": "Už DI modelius, kurie užtikrina DI triukšmo slopinimą programoje RapidRAW.",
         "parakeet": "Už kalbos atpažinimo modelį, kuris kuria automatinius vaizdo įrašų subtitrus (CC BY 4.0, ONNX eksportas – istupakov).",
+        "rapidraw": "Redaktorius, kurio pagrindu sukurtas „Fobos“, autoriai – Timon Käch ir bendraautoriai. AGPL-3.0 licencija.",
         "rawler": "Už puikią Rust biblioteką, suteikiančią RAW failų apdorojimo pagrindą šiame projekte.",
         "sam2": "Už bazinį modelį, naudojamą DI pagrindinio objekto aptikimui.",
         "span": "Už bazinį DI modelį, naudojamą RapidRes – RapidRAW 2x DI didinimui, kurį RapidRAW pritaikė savo RAW apdorojimui (autorius Philip Hofmann, CC BY 4.0).",

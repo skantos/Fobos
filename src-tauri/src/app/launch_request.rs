@@ -11,7 +11,7 @@ use std::time::Duration;
 use tauri::{Emitter, Manager};
 
 const OPEN_MERGE: Duration = Duration::from_millis(300);
-const IMMICH_ASSET_LINK: &str = "rapidraw://immich/asset/";
+const IMMICH_ASSET_LINK: &str = "fobos://immich/asset/";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

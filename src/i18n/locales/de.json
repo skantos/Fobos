@@ -564,19 +564,13 @@
       "comingSoon": "Demnächst",
       "connection": {
         "backendLabel": "KI-Backend:",
-        "builtinDesc": "Nutzt die einfache integrierte KI. Für generatives Ersetzen in den Einstellungen Cloud oder AI Connector auswählen.",
+        "builtinDesc": "Nutzt die einfache integrierte KI. Für generatives Ersetzen in den Einstellungen AI Connector auswählen.",
         "builtinLabel": "Integrierte KI:",
-        "cloudLabel": "Cloud-KI:",
         "connectorConnectedDesc": "Verbunden mit lokalem generativen Backend.",
         "connectorDisconnectedDesc": "Nur einfaches Reparieren verfügbar. Starte dein lokales Backend.",
         "connectorLabel": "AI Connector:",
-        "loginRequiredDesc": "In den Einstellungen anmelden, um Cloud-KI zu nutzen.",
-        "monthlyUsage": "Monatliche Nutzung",
         "notDetected": "Nicht erkannt",
-        "notLoggedIn": "Nicht angemeldet",
-        "proRequiredDesc": "Pro-Abo erforderlich. In den Einstellungen upgraden.",
-        "ready": "Bereit",
-        "upgradeRequired": "Upgrade erforderlich"
+        "ready": "Bereit"
       },
       "createNewTitle": "Neue generative Bearbeitung erstellen",
       "createNewTooltip": "Neue {{name}}-Bearbeitung erstellen",
@@ -636,7 +630,7 @@
         "inpaintFast": "Schnell",
         "inpaintFastTooltip": "Schnelles Füllen für kleine Stellen und einfache Hintergründe",
         "inpaintGenerative": "Generativ",
-        "inpaintGenerativeSetup": "Cloud oder AI Connector in den Einstellungen einrichten",
+        "inpaintGenerativeSetup": "AI Connector in den Einstellungen einrichten",
         "inpaintGenerativeTooltip": "Füllt die Auswahl mit neuen, von KI erzeugten Inhalten",
         "inpaintObject": "Objekt",
         "inpaintObjectSetup": "„{{setting}}“ in den Einstellungen unter „{{provider}}“ aktivieren",
@@ -1000,7 +994,8 @@
       },
       "title": "Vorgaben",
       "toasts": {
-        "importFailed": "Import von {{fileName}} fehlgeschlagen: {{error}}"
+        "importFailed": "Import von {{fileName}} fehlgeschlagen: {{error}}",
+        "importIncomplete": "{{fileName}}: Einige Masken konnten nicht vollständig übernommen werden: {{masks}}"
       },
       "tooltips": {
         "explore": "Community-Vorgaben entdecken",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "Ordner hinzufügen",
+      "basedOn": "Basiert auf RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Sitzung fortsetzen",
       "contribute": "Auf GitHub beitragen",
@@ -1801,7 +1797,7 @@
         "smartAsAlbums": "Intelligente Alben als normale Alben"
       },
       "startFromEdits": "Von Lightroom-Bearbeitungen ausgehen",
-      "startFromEditsTooltip": "Fotos, die in RapidRAW noch nicht bearbeitet wurden, starten mit ihren Lightroom-Bearbeitungen, inklusive Freistellen und Ausrichten. Masken, Bereichsreparatur, Objektivkorrekturen und Kameraprofile werden nicht übernommen.",
+      "startFromEditsTooltip": "Fotos, die in RapidRAW noch nicht bearbeitet wurden, starten mit ihren Lightroom-Bearbeitungen, inklusive Freistellen, Ausrichten und Masken. Bereichsreparatur, Objektivkorrekturen und Kameraprofile werden nicht übernommen.",
       "warnings_one": "{{count}} Warnung",
       "warnings_other": "{{count}} Warnungen",
       "import": "Importieren",
@@ -2674,29 +2670,6 @@
           "description": "Blendet alle KI-Bedienelemente aus. Vorhandene KI-Bearbeitungen werden weiterhin gerendert.",
           "title": "KI-frei"
         },
-        "cloud": {
-          "description": "Führt generative Bearbeitungen per Abonnement auf RapidRAW-Servern aus. Gleiche Ergebnisse wie beim Selbst-Hosting, ohne Einrichtung oder starke GPU. Außerdem unterstützt es das Projekt.",
-          "signedIn": {
-            "active": "Cloud-Abonnement Aktiv",
-            "inactive": "Kein aktives Abonnement",
-            "logout": "Abmelden",
-            "manage": "Verwalten",
-            "usage": "Monatliche Nutzung",
-            "usageStats": "{{requests}} / {{limit}} Anfragen"
-          },
-          "signedOut": {
-            "noAccount": "Hast du kein Konto?",
-            "signup": "Registriere dich auf der Website",
-            "upgradeBtn": "Upgrade auf der Website",
-            "upgradeDesc": "Um Cloud-KI-Funktionen zu nutzen, benötigst du ein Cloud-Abonnement."
-          },
-          "statuses": {
-            "connecting": "Verbinden…",
-            "retry": "Verbindung erneut versuchen",
-            "unsupported": "Die Cloud-Anmeldung ist derzeit nur auf dem Desktop verfügbar."
-          },
-          "title": "Cloud-Dienst"
-        },
         "connector": {
           "address": "AI-Connector-Adresse",
           "addressDesc": "Adresse und Port deines laufenden AI Connector.",
@@ -2717,7 +2690,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "KI-frei",
-          "cloud": "Cloud",
           "cpu": "Integriert"
         },
         "title": "Generative KI"
@@ -2933,6 +2905,7 @@
         "negpy": "Für die Inspiration hinter der Negativumwandlungslogik.",
         "nind": "Für die Bereitstellung von KI-Modellen für die Rauschreduzierung.",
         "parakeet": "Für das Spracherkennungsmodell, das automatische Video-Untertitel erstellt (CC BY 4.0, ONNX-Export von istupakov).",
+        "rapidraw": "Der Editor, auf dem Fobos aufbaut, von Timon Käch und Mitwirkenden. Lizenz: AGPL-3.0.",
         "rawler": "Für die hervorragende Rust-Crate zur RAW-Bildverarbeitung.",
         "sam2": "Für das grundlegende Modell der KI-Motiverkennung.",
         "span": "Für das KI-Basismodell von RapidRes, der 2x-KI-Hochskalierung in RapidRAW, von RapidRAW auf die eigene RAW-Pipeline feinabgestimmt (von Philip Hofmann, CC BY 4.0).",

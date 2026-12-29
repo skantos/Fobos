@@ -1,6 +1,7 @@
 [package]
-name = "RapidRAW"
-description = "A blazingly-fast, non-destructive, and GPU-accelerated RAW image editor built with performance in mind."
+name = "fobos"
+description = "Editor RAW no destructivo para Linux y Windows, basado en RapidRAW."
+license = "AGPL-3.0-only"
 authors = ["Timon Käch"]
 edition = "2024"
 rust-version = "1.100"
@@ -78,10 +79,6 @@ libc = "0.2.191"
 rgb = "0.8.53"
 imgref = "1.12.3"
 sysinfo = "0.40"
-# =2.8.0: tauri-plugin-clerk 0.1.1 only strips the Origin header in the 2.8 fetch IPC format. From 2.9 on, Clerk
-# rejects sign-in (Origin + Authorization). Keep @tauri-apps/plugin-http in package.json on the same version.
-tauri-plugin-http = "=2.8.0"
-tauri-plugin-store = "2.5.1"
 zstd = "0.14"
 rusqlite = { version = "0.43.0", features = ["bundled", "functions"] }
 notify = "9.0.0"
@@ -91,7 +88,6 @@ trash = "5.4.0"
 keyring-core = "1"
 tauri-plugin-single-instance = "2.5.5"
 reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "rustls", "stream"] }
-tauri-plugin-clerk = "0.1.1"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["directml"] }

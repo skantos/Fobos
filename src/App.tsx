@@ -13,7 +13,6 @@ import { motion } from 'framer-motion';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { useCloudStore } from './store/useCloudStore';
 import { ToastContainer, toast, Slide } from 'react-toastify';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, MeasuringStrategy } from '@dnd-kit/core';
 import clsx from 'clsx';
@@ -1341,10 +1340,6 @@ function App() {
 }
 
 const AppWrapper = () => {
-  useEffect(() => {
-    useCloudStore.getState().initAuth();
-  }, []);
-
   return (
     <ContextMenuProvider>
       <App />

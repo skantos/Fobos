@@ -564,19 +564,13 @@
       "comingSoon": "Coming Soon",
       "connection": {
         "backendLabel": "AI Backend:",
-        "builtinDesc": "Using basic built-in AI. Select Cloud or AI Connector in settings for generative replace.",
+        "builtinDesc": "Using basic built-in AI. Select AI Connector in settings for generative replace.",
         "builtinLabel": "Built-in AI:",
-        "cloudLabel": "Cloud AI:",
         "connectorConnectedDesc": "Connected to local generative backend.",
         "connectorDisconnectedDesc": "Only simple inpainting available. Start your local backend.",
         "connectorLabel": "AI Connector:",
-        "loginRequiredDesc": "Log in via Settings to use Cloud AI.",
-        "monthlyUsage": "Monthly Usage",
         "notDetected": "Not Detected",
-        "notLoggedIn": "Not Logged In",
-        "proRequiredDesc": "Pro subscription required. Upgrade in Settings.",
-        "ready": "Ready",
-        "upgradeRequired": "Upgrade Required"
+        "ready": "Ready"
       },
       "createNewTitle": "Create New Generative Edit",
       "createNewTooltip": "Create New {{name}} Edit",
@@ -636,7 +630,7 @@
         "inpaintFast": "Fast",
         "inpaintFastTooltip": "Quick fill for small spots and simple backgrounds",
         "inpaintGenerative": "Generative",
-        "inpaintGenerativeSetup": "Set up Cloud or AI Connector in the settings",
+        "inpaintGenerativeSetup": "Set up AI Connector in the settings",
         "inpaintGenerativeTooltip": "Fills the selection with new AI-generated content",
         "inpaintObject": "Object",
         "inpaintObjectSetup": "Turn on \"{{setting}}\" in the settings under \"{{provider}}\"",
@@ -1000,7 +994,8 @@
       },
       "title": "Presets",
       "toasts": {
-        "importFailed": "Failed to import {{fileName}}: {{error}}"
+        "importFailed": "Failed to import {{fileName}}: {{error}}",
+        "importIncomplete": "{{fileName}}: some masks could not be fully converted: {{masks}}"
       },
       "tooltips": {
         "explore": "Explore Community Presets",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "Add Folder",
+      "basedOn": "Based on RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Continue Session",
       "contribute": "Contribute on GitHub",
@@ -1801,7 +1797,7 @@
         "smartAsAlbums": "Smart albums kept as albums"
       },
       "startFromEdits": "Start from Lightroom's edits",
-      "startFromEditsTooltip": "Photos not yet edited in RapidRAW start from their Lightroom edits, including crop and straighten. Masks, spot removal, lens corrections and camera profiles don't carry over.",
+      "startFromEditsTooltip": "Photos not yet edited in RapidRAW start from their Lightroom edits, including crop, straighten and masks. Spot removal, lens corrections and camera profiles don't carry over.",
       "warnings_one": "{{count}} warning",
       "warnings_other": "{{count}} warnings",
       "import": "Import",
@@ -2674,29 +2670,6 @@
           "description": "Hides every AI control. Existing AI edits still render.",
           "title": "AI-Free"
         },
-        "cloud": {
-          "description": "Runs generative edits on RapidRAW servers, with a subscription. Same results as self-hosting without setup or a strong GPU. It also supports the project.",
-          "signedIn": {
-            "active": "Cloud Subscription Active",
-            "inactive": "No Active Subscription",
-            "logout": "Log Out",
-            "manage": "Manage",
-            "usage": "Monthly Usage",
-            "usageStats": "{{requests}} / {{limit}} requests"
-          },
-          "signedOut": {
-            "noAccount": "Don't have an account?",
-            "signup": "Sign up on the website",
-            "upgradeBtn": "Upgrade on Website",
-            "upgradeDesc": "To use Cloud AI features, you need a Cloud subscription."
-          },
-          "statuses": {
-            "connecting": "Connecting…",
-            "retry": "Retry Connection",
-            "unsupported": "Cloud sign-in is currently only available on desktop."
-          },
-          "title": "Cloud Service"
-        },
         "connector": {
           "address": "AI Connector Address",
           "addressDesc": "Address and port of your running AI Connector.",
@@ -2717,7 +2690,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "AI-Free",
-          "cloud": "Cloud",
           "cpu": "Built-in"
         },
         "title": "Generative AI"
@@ -2933,6 +2905,7 @@
         "negpy": "For the inspiration behind the negative conversion logic.",
         "nind": "For providing AI models that power the AI noise reduction capabilities in RapidRAW.",
         "parakeet": "For the speech recognition model that creates automatic video captions (CC BY 4.0, ONNX export by istupakov).",
+        "rapidraw": "The editor Fobos is built on, by Timon Käch and contributors. Licensed AGPL-3.0.",
         "rawler": "For the excellent Rust crate that provides the foundation for RAW file processing in this project.",
         "sam2": "For providing the foundation model used for the AI subject detection capabilities.",
         "span": "For the base AI model behind RapidRes, RapidRAW's 2x AI upscaling, fine-tuned by RapidRAW on its own raw pipeline (by Philip Hofmann, CC BY 4.0).",

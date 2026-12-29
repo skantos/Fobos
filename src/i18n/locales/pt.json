@@ -606,19 +606,13 @@
       "comingSoon": "Em Breve",
       "connection": {
         "backendLabel": "Backend de IA:",
-        "builtinDesc": "Usando a IA integrada básica. Selecione Nuvem ou AI Connector nas configurações para substituição generativa.",
+        "builtinDesc": "Usando a IA integrada básica. Selecione AI Connector nas configurações para substituição generativa.",
         "builtinLabel": "IA Integrada:",
-        "cloudLabel": "IA na Nuvem:",
         "connectorConnectedDesc": "Conectado ao backend generativo local.",
         "connectorDisconnectedDesc": "Apenas preenchimento simples disponível. Inicie seu backend local.",
         "connectorLabel": "AI Connector:",
-        "loginRequiredDesc": "Faça login em Configurações para usar IA na Nuvem.",
-        "monthlyUsage": "Uso Mensal",
         "notDetected": "Não Detectado",
-        "notLoggedIn": "Não Conectado",
-        "proRequiredDesc": "Assinatura Pro necessária. Faça upgrade em Configurações.",
-        "ready": "Pronto",
-        "upgradeRequired": "Upgrade Necessário"
+        "ready": "Pronto"
       },
       "createNewTitle": "Criar Nova Edição Generativa",
       "createNewTooltip": "Criar Nova Edição de {{name}}",
@@ -683,7 +677,7 @@
         "inpaintFast": "Rápido",
         "inpaintFastTooltip": "Preenchimento rápido para pequenas manchas e fundos simples",
         "inpaintGenerative": "Generativo",
-        "inpaintGenerativeSetup": "Configure Nuvem ou AI Connector nas configurações",
+        "inpaintGenerativeSetup": "Configure AI Connector nas configurações",
         "inpaintGenerativeTooltip": "Preenche a seleção com novo conteúdo gerado por IA",
         "inpaintObject": "Objeto",
         "inpaintObjectSetup": "Ative \"{{setting}}\" nas configurações, em \"{{provider}}\"",
@@ -1048,7 +1042,8 @@
       },
       "title": "Predefinições",
       "toasts": {
-        "importFailed": "Falha ao importar {{fileName}}: {{error}}"
+        "importFailed": "Falha ao importar {{fileName}}: {{error}}",
+        "importIncomplete": "{{fileName}}: algumas máscaras não puderam ser totalmente convertidas: {{masks}}"
       },
       "tooltips": {
         "explore": "Explorar Predefinições da Comunidade",
@@ -1627,6 +1622,7 @@
     },
     "splash": {
       "addFolder": "Adicionar Pasta",
+      "basedOn": "Baseado no RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Continuar Sessão",
       "contribute": "Contribuir no GitHub",
@@ -1866,7 +1862,7 @@
         "smartAsAlbums": "Álbuns inteligentes mantidos como álbuns"
       },
       "startFromEdits": "Partir das edições do Lightroom",
-      "startFromEditsTooltip": "Fotos ainda não editadas no RapidRAW partem das edições do Lightroom, incluindo corte e endireitamento. Máscaras, remoção de manchas, correções de lente e perfis de câmera não são transferidos.",
+      "startFromEditsTooltip": "Fotos ainda não editadas no RapidRAW partem das edições do Lightroom, incluindo corte, endireitamento e máscaras. Remoção de manchas, correções de lente e perfis de câmera não são transferidos.",
       "warnings_one": "{{count}} aviso",
       "warnings_many": "{{count}} avisos",
       "warnings_other": "{{count}} avisos",
@@ -2770,29 +2766,6 @@
           "description": "Oculta todos os controles de IA. As edições de IA existentes continuam sendo renderizadas.",
           "title": "Sem IA"
         },
-        "cloud": {
-          "description": "Executa edições generativas nos servidores do RapidRAW, com uma assinatura. Os mesmos resultados da hospedagem própria, sem configuração nem uma GPU potente. Também apoia o projeto.",
-          "signedIn": {
-            "active": "Assinatura na Nuvem Ativa",
-            "inactive": "Nenhuma Assinatura Ativa",
-            "logout": "Sair",
-            "manage": "Gerenciar",
-            "usage": "Uso Mensal",
-            "usageStats": "{{requests}} / {{limit}} solicitações"
-          },
-          "signedOut": {
-            "noAccount": "Não tem uma conta?",
-            "signup": "Inscreva-se no site",
-            "upgradeBtn": "Fazer Upgrade no Site",
-            "upgradeDesc": "Para usar recursos de IA na Nuvem, você precisa de uma assinatura na Nuvem."
-          },
-          "statuses": {
-            "connecting": "Conectando…",
-            "retry": "Tentar conexão novamente",
-            "unsupported": "O login na nuvem está atualmente disponível apenas no desktop."
-          },
-          "title": "Serviço na Nuvem"
-        },
         "connector": {
           "address": "Endereço do AI Connector",
           "addressDesc": "Endereço e porta do seu AI Connector em execução.",
@@ -2813,7 +2786,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "Sem IA",
-          "cloud": "Nuvem",
           "cpu": "Integrada"
         },
         "title": "IA Generativa"
@@ -3030,6 +3002,7 @@
         "negpy": "Pela inspiração por trás da lógica de conversão de negativo.",
         "nind": "Por fornecer modelos de IA que alimentam os recursos de redução de ruído por IA no RapidRAW.",
         "parakeet": "Pelo modelo de reconhecimento de fala que cria legendas automáticas para vídeos (CC BY 4.0, exportação ONNX por istupakov).",
+        "rapidraw": "O editor sobre o qual o Fobos foi construído, de Timon Käch e colaboradores. Licença AGPL-3.0.",
         "rawler": "Pelo excelente crate Rust que fornece a base para o processamento de arquivos RAW neste projeto.",
         "sam2": "Por fornecer o modelo base usado para os recursos de detecção de assuntos por IA.",
         "span": "Pelo modelo de IA base do RapidRes, a ampliação 2x com IA do RapidRAW, ajustado pelo RapidRAW ao seu próprio processamento RAW (de Philip Hofmann, CC BY 4.0).",

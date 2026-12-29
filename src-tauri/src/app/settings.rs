@@ -1095,7 +1095,7 @@ impl Default for AppSettings {
             use_apple_raw9: Some(false),
             remove_hot_pixels: Some(true),
             exif_overlay: Some("off".to_string()),
-            language: Some("en".to_string()),
+            language: None,
             folder_tree_sort: Some(FolderTreeSort::default()),
             library_display_mode: Some("grid".to_string()),
             culling_slots: Some(6),

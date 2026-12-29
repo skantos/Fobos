@@ -11,10 +11,10 @@ return {
     end
     return {
       {
-        title = 'RapidRAW',
+        title = 'Fobos',
         f:row {
           f:checkbox {
-            title = 'Apply changes from RapidRAW automatically',
+            title = 'Apply changes from Fobos automatically',
             value = bind { key = 'autoSync', object = prefs },
           },
         },

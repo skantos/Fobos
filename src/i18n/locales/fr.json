@@ -606,19 +606,13 @@
       "comingSoon": "Bientôt disponible",
       "connection": {
         "backendLabel": "Moteur IA :",
-        "builtinDesc": "Utilise l'IA intégrée basique. Sélectionnez Cloud ou AI Connector dans les paramètres pour le remplacement génératif.",
+        "builtinDesc": "Utilise l'IA intégrée basique. Sélectionnez AI Connector dans les paramètres pour le remplacement génératif.",
         "builtinLabel": "IA intégrée :",
-        "cloudLabel": "IA Cloud :",
         "connectorConnectedDesc": "Connecté au moteur génératif local.",
         "connectorDisconnectedDesc": "Seul l'inpainting simple est disponible. Démarrez votre moteur local.",
         "connectorLabel": "AI Connector :",
-        "loginRequiredDesc": "Connectez-vous via les paramètres pour utiliser l'IA Cloud.",
-        "monthlyUsage": "Utilisation mensuelle",
         "notDetected": "Non détecté",
-        "notLoggedIn": "Non connecté",
-        "proRequiredDesc": "Abonnement Pro requis. Mettez à niveau dans les paramètres.",
-        "ready": "Prêt",
-        "upgradeRequired": "Mise à niveau requise"
+        "ready": "Prêt"
       },
       "createNewTitle": "Créer une nouvelle retouche générative",
       "createNewTooltip": "Créer une nouvelle retouche {{name}}",
@@ -683,7 +677,7 @@
         "inpaintFast": "Rapide",
         "inpaintFastTooltip": "Remplissage rapide pour les petites taches et les arrière-plans simples",
         "inpaintGenerative": "Génératif",
-        "inpaintGenerativeSetup": "Configurez Cloud ou AI Connector dans les paramètres",
+        "inpaintGenerativeSetup": "Configurez AI Connector dans les paramètres",
         "inpaintGenerativeTooltip": "Remplit la sélection avec un nouveau contenu généré par l'IA",
         "inpaintObject": "Objet",
         "inpaintObjectSetup": "Activez « {{setting}} » dans les paramètres, sous « {{provider}} »",
@@ -1048,7 +1042,8 @@
       },
       "title": "Paramètres prédéfinis",
       "toasts": {
-        "importFailed": "Échec de l'importation de {{fileName}} : {{error}}"
+        "importFailed": "Échec de l'importation de {{fileName}} : {{error}}",
+        "importIncomplete": "{{fileName}} : certains masques n’ont pas pu être entièrement convertis : {{masks}}"
       },
       "tooltips": {
         "explore": "Explorer les paramètres prédéfinis de la communauté",
@@ -1627,6 +1622,7 @@
     },
     "splash": {
       "addFolder": "Ajouter un dossier",
+      "basedOn": "Basé sur RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Poursuivre la session",
       "contribute": "Contribuer sur GitHub",
@@ -1866,7 +1862,7 @@
         "smartAsAlbums": "Albums dynamiques gardés comme albums"
       },
       "startFromEdits": "Partir des retouches de Lightroom",
-      "startFromEditsTooltip": "Les photos pas encore retouchées dans RapidRAW partent de leurs retouches Lightroom, recadrage et redressement compris. Les masques, la suppression des défauts, les corrections d’objectif et les profils d’appareil ne sont pas repris.",
+      "startFromEditsTooltip": "Les photos pas encore retouchées dans RapidRAW partent de leurs retouches Lightroom, recadrage, redressement et masques compris. La suppression des défauts, les corrections d’objectif et les profils d’appareil ne sont pas repris.",
       "warnings_one": "{{count}} avertissement",
       "warnings_many": "{{count}} avertissements",
       "warnings_other": "{{count}} avertissements",
@@ -2770,29 +2766,6 @@
           "description": "Masque toutes les commandes d'IA. Les retouches IA existantes sont toujours rendues.",
           "title": "Sans IA"
         },
-        "cloud": {
-          "description": "Exécute les retouches génératives sur les serveurs RapidRAW, avec un abonnement. Mêmes résultats que l'auto-hébergement, sans configuration ni GPU puissant. Soutient aussi le projet.",
-          "signedIn": {
-            "active": "Abonnement Cloud Actif",
-            "inactive": "Aucun abonnement actif",
-            "logout": "Se déconnecter",
-            "manage": "Gérer",
-            "usage": "Utilisation mensuelle",
-            "usageStats": "{{requests}} / {{limit}} requêtes"
-          },
-          "signedOut": {
-            "noAccount": "Vous n'avez pas de compte ?",
-            "signup": "Inscrivez-vous sur le site web",
-            "upgradeBtn": "Mettre à niveau sur le site",
-            "upgradeDesc": "Pour utiliser les fonctionnalités de l'IA Cloud, vous avez besoin d'un abonnement Cloud."
-          },
-          "statuses": {
-            "connecting": "Connexion…",
-            "retry": "Réessayer la connexion",
-            "unsupported": "La connexion au cloud n'est actuellement disponible que sur ordinateur."
-          },
-          "title": "Service Cloud"
-        },
         "connector": {
           "address": "Adresse AI Connector",
           "addressDesc": "Adresse et port de votre AI Connector en cours d'exécution.",
@@ -2813,7 +2786,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "Sans IA",
-          "cloud": "Cloud",
           "cpu": "Intégrée"
         },
         "title": "IA Générative"
@@ -3030,6 +3002,7 @@
         "negpy": "Pour l'inspiration derrière la logique de conversion de négatif.",
         "nind": "Pour avoir fourni les modèles d'IA qui propulsent les capacités de réduction de bruit par IA dans RapidRAW.",
         "parakeet": "Pour le modèle de reconnaissance vocale qui crée les sous-titres vidéo automatiques (CC BY 4.0, export ONNX par istupakov).",
+        "rapidraw": "L’éditeur sur lequel Fobos est construit, par Timon Käch et ses contributeurs. Sous licence AGPL-3.0.",
         "rawler": "Pour l'excellente crate Rust qui fournit la base du traitement des fichiers RAW dans ce projet.",
         "sam2": "Pour avoir fourni le modèle de base utilisé pour les capacités de détection de sujet par IA.",
         "span": "Pour le modèle d'IA de base de RapidRes, l'agrandissement 2x par IA de RapidRAW, affiné par RapidRAW sur son propre traitement RAW (par Philip Hofmann, CC BY 4.0).",

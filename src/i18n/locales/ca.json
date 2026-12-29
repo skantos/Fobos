@@ -606,19 +606,13 @@
       "comingSoon": "Aviat disponible",
       "connection": {
         "backendLabel": "Rerefons d'IA:",
-        "builtinDesc": "Ús de la IA integrada bàsica. Seleccioneu Núvol o AI Connector a Configuració per a la substitució generativa.",
+        "builtinDesc": "Ús de la IA integrada bàsica. Seleccioneu AI Connector a Configuració per a la substitució generativa.",
         "builtinLabel": "IA integrada:",
-        "cloudLabel": "IA al núvol:",
         "connectorConnectedDesc": "Connectat al rerefons generatiu local.",
         "connectorDisconnectedDesc": "Només està disponible l'inpainting simple. Inicieu el vostre rerefons local.",
         "connectorLabel": "AI Connector:",
-        "loginRequiredDesc": "Inicieu sessió des de Configuració per utilitzar l'IA al núvol.",
-        "monthlyUsage": "Ús mensual",
         "notDetected": "No detectat",
-        "notLoggedIn": "No heu iniciat sessió",
-        "proRequiredDesc": "Cal una subscripció Pro. Actualitzeu a Configuració.",
-        "ready": "A punt",
-        "upgradeRequired": "Cal una subscripció Pro"
+        "ready": "A punt"
       },
       "createNewTitle": "Crear nova edició generativa",
       "createNewTooltip": "Crear nova edició {{name}}",
@@ -683,7 +677,7 @@
         "inpaintFast": "Ràpid",
         "inpaintFastTooltip": "Emplenament ràpid per a taques petites i fons senzills",
         "inpaintGenerative": "Generatiu",
-        "inpaintGenerativeSetup": "Configureu Núvol o AI Connector a la configuració",
+        "inpaintGenerativeSetup": "Configureu AI Connector a la configuració",
         "inpaintGenerativeTooltip": "Omple la selecció amb contingut nou generat per IA",
         "inpaintObject": "Objecte",
         "inpaintObjectSetup": "Activeu «{{setting}}» a la configuració, a «{{provider}}»",
@@ -1048,7 +1042,8 @@
       },
       "title": "Ajustos preestablerts",
       "toasts": {
-        "importFailed": "No s'ha pogut importar {{fileName}}: {{error}}"
+        "importFailed": "No s'ha pogut importar {{fileName}}: {{error}}",
+        "importIncomplete": "{{fileName}}: algunes màscares no s’han pogut convertir del tot: {{masks}}"
       },
       "tooltips": {
         "explore": "Explorar ajustos preestablerts de la comunitat",
@@ -1627,6 +1622,7 @@
     },
     "splash": {
       "addFolder": "Afegir carpeta",
+      "basedOn": "Basat en RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Continuar sessió",
       "contribute": "Contribuir a GitHub",
@@ -1866,7 +1862,7 @@
         "smartAsAlbums": "Àlbums intel·ligents desats com a àlbums"
       },
       "startFromEdits": "Parteix de les edicions de Lightroom",
-      "startFromEditsTooltip": "Les fotos encara no editades a RapidRAW parteixen de les edicions de Lightroom, inclosos el retall i l’adreçament. Les màscares, l’eliminació de taques, les correccions d’objectiu i els perfils de càmera no es traslladen.",
+      "startFromEditsTooltip": "Les fotos encara no editades a RapidRAW parteixen de les edicions de Lightroom, inclosos el retall, l’adreçament i les màscares. L’eliminació de taques, les correccions d’objectiu i els perfils de càmera no es traslladen.",
       "warnings_one": "{{count}} avís",
       "warnings_many": "{{count}} avisos",
       "warnings_other": "{{count}} avisos",
@@ -2770,29 +2766,6 @@
           "description": "Amaga tots els controls d'IA. Les edicions d'IA existents es continuen renderitzant.",
           "title": "Sense IA"
         },
-        "cloud": {
-          "description": "Executa les edicions generatives als servidors de RapidRAW, amb una subscripció. Els mateixos resultats que l'autoallotjament sense configuració ni una GPU potent. A més, dona suport al projecte.",
-          "signedIn": {
-            "active": "Subscripció al núvol Activa",
-            "inactive": "Sense subscripció activa",
-            "logout": "Tancar sessió",
-            "manage": "Gestionar",
-            "usage": "Ús mensual",
-            "usageStats": "{{requests}} / {{limit}} peticions"
-          },
-          "signedOut": {
-            "noAccount": "No teniu compte?",
-            "signup": "Registreu-vos al lloc web",
-            "upgradeBtn": "Actualitzar al lloc web",
-            "upgradeDesc": "Per utilitzar les funcions de la IA al núvol, us cal una subscripció al núvol."
-          },
-          "statuses": {
-            "connecting": "Connectant…",
-            "retry": "Tornar a intentar la connexió",
-            "unsupported": "L'inici de sessió al núvol actualment només està disponible a l'escriptori."
-          },
-          "title": "Servei al núvol"
-        },
         "connector": {
           "address": "Adreça de l'AI Connector",
           "addressDesc": "Adreça i port del teu AI Connector en execució.",
@@ -2813,7 +2786,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "Sense IA",
-          "cloud": "Núvol",
           "cpu": "Integrada"
         },
         "title": "IA Generativa"
@@ -3030,6 +3002,7 @@
         "negpy": "Per la inspiració que hi ha darrere de la lògica de conversió de negatius.",
         "nind": "Per proporcionar els models d'IA que impulsen les capacitats de reducció de soroll per IA a RapidRAW.",
         "parakeet": "Pel model de reconeixement de veu que crea els subtítols automàtics de vídeo (CC BY 4.0, exportació ONNX d'istupakov).",
+        "rapidraw": "L’editor sobre el qual es construeix Fobos, de Timon Käch i col·laboradors. Llicència AGPL-3.0.",
         "rawler": "Per l'excel·lent component de Rust que proporciona la base per al processament de fitxers RAW en aquest projecte.",
         "sam2": "Per proporcionar el model de base utilitzat per a les capacitats de detecció de subjectes per IA.",
         "span": "Pel model d'IA base de RapidRes, l'ampliació 2x amb IA de RapidRAW, ajustat per RapidRAW al seu propi processament RAW (de Philip Hofmann, CC BY 4.0).",

@@ -564,19 +564,13 @@
       "comingSoon": "即將推出",
       "connection": {
         "backendLabel": "AI 後端：",
-        "builtinDesc": "使用基礎內建 AI。在設定中選擇雲端或 AI 聯結器以使用生成式替換。",
+        "builtinDesc": "使用基礎內建 AI。在設定中選擇 AI 聯結器以使用生成式替換。",
         "builtinLabel": "內建 AI：",
-        "cloudLabel": "雲端 AI：",
         "connectorConnectedDesc": "已連線到本地生成式後端。",
         "connectorDisconnectedDesc": "僅可使用簡單修復。請啟動您的本地後端。",
         "connectorLabel": "AI 聯結器：",
-        "loginRequiredDesc": "透過設定登入以使用雲端 AI。",
-        "monthlyUsage": "月度使用量",
         "notDetected": "未偵測到",
-        "notLoggedIn": "未登入",
-        "proRequiredDesc": "需要 Pro 訂閱。請在設定中升級。",
-        "ready": "就緒",
-        "upgradeRequired": "需要升級"
+        "ready": "就緒"
       },
       "createNewTitle": "建立新的生成式編輯",
       "createNewTooltip": "建立新的 {{name}} 編輯",
@@ -636,7 +630,7 @@
         "inpaintFast": "快速",
         "inpaintFastTooltip": "快速填補小瑕疵和簡單背景",
         "inpaintGenerative": "生成式",
-        "inpaintGenerativeSetup": "請在設定中配置雲端或 AI 聯結器",
+        "inpaintGenerativeSetup": "請在設定中配置 AI 聯結器",
         "inpaintGenerativeTooltip": "以 AI 生成的新內容填滿選取範圍",
         "inpaintObject": "物件",
         "inpaintObjectSetup": "請在設定的「{{provider}}」中開啟「{{setting}}」",
@@ -1000,7 +994,8 @@
       },
       "title": "預設集",
       "toasts": {
-        "importFailed": "匯入 {{fileName}} 失敗: {{error}}"
+        "importFailed": "匯入 {{fileName}} 失敗: {{error}}",
+        "importIncomplete": "{{fileName}}：部分遮色片無法完全轉換：{{masks}}"
       },
       "tooltips": {
         "explore": "探索社群預設集",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "新增資料夾",
+      "basedOn": "基於 RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "繼續工作階段",
       "contribute": "在 GitHub 上貢獻",
@@ -1796,7 +1792,7 @@
         "smartAsAlbums": "以一般相簿保留的智慧相簿"
       },
       "startFromEdits": "從 Lightroom 的編輯開始",
-      "startFromEditsTooltip": "尚未在 RapidRAW 中編輯的照片會從其 Lightroom 編輯開始，包括裁切和拉直。遮色片、污點移除、鏡頭校正和相機描述檔不會轉換。",
+      "startFromEditsTooltip": "尚未在 RapidRAW 中編輯的照片會從其 Lightroom 編輯開始，包括裁切、拉直和遮色片。污點移除、鏡頭校正和相機描述檔不會轉換。",
       "warnings_other": "{{count}} 個警告",
       "import": "匯入",
       "cancel": "取消",
@@ -2651,29 +2647,6 @@
           "description": "隱藏所有 AI 控制項。現有的 AI 編輯仍會算繪。",
           "title": "無 AI"
         },
-        "cloud": {
-          "description": "透過訂閱在 RapidRAW 伺服器上執行生成式編輯。不需設定或高階 GPU，即可獲得與自行架設相同的結果，同時也能支持本專案。",
-          "signedIn": {
-            "active": "雲端訂閱已啟用",
-            "inactive": "無有效訂閱",
-            "logout": "登出",
-            "manage": "管理",
-            "usage": "月度使用量",
-            "usageStats": "{{requests}} / {{limit}} 請求"
-          },
-          "signedOut": {
-            "noAccount": "還沒有帳戶？",
-            "signup": "在網站上註冊",
-            "upgradeBtn": "在網站上升級",
-            "upgradeDesc": "要使用雲端 AI 功能，您需要訂閱雲端服務。"
-          },
-          "statuses": {
-            "connecting": "連線中…",
-            "retry": "重試連線",
-            "unsupported": "雲端登入目前僅在桌面裝置上可用。"
-          },
-          "title": "雲端服務"
-        },
         "connector": {
           "address": "AI 聯結器位址",
           "addressDesc": "正在執行的 AI 聯結器的位址和連接埠。",
@@ -2694,7 +2667,6 @@
         "providers": {
           "aiConnector": "AI 聯結器",
           "aiFree": "無 AI",
-          "cloud": "雲端",
           "cpu": "內建"
         },
         "title": "生成式 AI"
@@ -2909,6 +2881,7 @@
         "negpy": "為負片轉換邏輯提供了靈感。",
         "nind": "感謝提供 AI 模型，驅動 RapidRAW 中的 AI 降噪功能。",
         "parakeet": "感謝提供用於自動產生影片字幕的語音辨識模型（CC BY 4.0，ONNX 匯出由 istupakov 完成）。",
+        "rapidraw": "Fobos 所基於的編輯器，由 Timon Käch 與貢獻者開發。採用 AGPL-3.0 授權。",
         "rawler": "感謝提供優秀的 Rust 程式庫，構成了本專案 RAW 檔案處理的基礎。",
         "sam2": "感謝提供基礎模型，用於 AI 主體偵測功能。",
         "span": "RapidRAW 的 AI 2 倍放大功能 RapidRes 的基礎 AI 模型，由 RapidRAW 針對自身的 RAW 處理流程進行微調（作者 Philip Hofmann，CC BY 4.0）。",

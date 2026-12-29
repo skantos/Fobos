@@ -1,9 +1,9 @@
 return {
   LrSdkVersion = 10.0,
   LrSdkMinimumVersion = 10.0,
-  LrToolkitIdentifier = 'ch.cybertimon.rapidraw.sync',
-  LrPluginName = 'RapidRAW Sync',
-  LrPluginInfoUrl = 'https://github.com/CyberTimon/RapidRAW',
+  LrToolkitIdentifier = 'io.github.skantos.fobos.sync',
+  LrPluginName = 'Fobos Sync',
+  LrPluginInfoUrl = 'https://github.com/skantos/Fobos',
   LrForceInitPlugin = true,
   LrInitPlugin = 'Init.lua',
   LrEnablePlugin = 'Init.lua',
@@ -12,7 +12,7 @@ return {
   LrPluginInfoProvider = 'PluginInfoProvider.lua',
   LrLibraryMenuItems = {
     {
-      title = 'Sync from RapidRAW',
+      title = 'Sync from Fobos',
       file = 'SyncMenuItem.lua',
     },
   },

@@ -28,9 +28,6 @@ use crate::retouch::live::patches_of;
 use crate::retouch::object_removal::{Removal, RemovalWindow, Stop};
 use crate::video::gpu::slot_image;
 
-const CLOUD_API_URL: &str = "https://www.getrapidraw.com/api";
-const CLOUD_MAX_SIDE: u32 = 2048;
-const CLOUD_MIN_CONTEXT: u32 = 1024;
 pub(crate) const FILL_THRESHOLD: u8 = 16;
 const CONTEXT_MARGIN: u32 = 16;
 
@@ -507,7 +504,6 @@ pub async fn invoke_generative_replace_with_mask_def(
     patch_definition: AiPatchDefinition,
     current_adjustments: Value,
     mode: InpaintMode,
-    token: Option<String>,
     task_id: Option<String>,
     app_handle: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
@@ -600,26 +596,6 @@ pub async fn invoke_generative_replace_with_mask_def(
         })
         .await
         .map_err(|e| e.to_string())??
-    } else if settings.ai_provider.as_deref() == Some("cloud")
-        && let Some(auth_token) = token
-    {
-        let cloud_fut = cloud_inpaint(
-            &source_image,
-            &fill_mask,
-            patch_definition.prompt,
-            &auth_token,
-        );
-
-        if let Some(token) = cancel_flag.as_ref() {
-            tokio::select! {
-                res = cloud_fut => res?,
-                _ = token.wait_for_cancel() => {
-                    return Err("Task cancelled".to_string());
-                }
-            }
-        } else {
-            cloud_fut.await?
-        }
     } else if settings.ai_provider.as_deref() == Some("ai-connector")
         && let Some(address) = settings.ai_connector_address
     {
@@ -644,7 +620,6 @@ pub async fn invoke_generative_replace_with_mask_def(
             &source_image,
             &mask_image_dynamic,
             patch_definition.prompt,
-            None,
         );
 
         let inpainted = if let Some(token) = cancel_flag.as_ref() {
@@ -730,95 +705,6 @@ pub(crate) fn context_window(min: usize, max: usize, min_size: u32, limit: u32) 
     (center.saturating_sub(size / 2).min(limit - size), size)
 }
 
-async fn cloud_inpaint(
-    source_image: &DynamicImage,
-    fill_mask: &GrayImage,
-    prompt: String,
-    token: &str,
-) -> Result<(RgbaImage, u32, u32), String> {
-    let (img_w, img_h) = source_image.dimensions();
-    let (min_x, max_x, min_y, max_y) = calculate_mask_bounds(fill_mask)?;
-    let (crop_x, crop_w) = context_window(min_x, max_x, CLOUD_MIN_CONTEXT, img_w);
-    let (crop_y, crop_h) = context_window(min_y, max_y, CLOUD_MIN_CONTEXT, img_h);
-
-    let src_crop =
-        image::imageops::crop_imm(source_image, crop_x, crop_y, crop_w, crop_h).to_image();
-    let mask_crop = image::imageops::crop_imm(fill_mask, crop_x, crop_y, crop_w, crop_h).to_image();
-
-    let scale = (CLOUD_MAX_SIDE as f32 / crop_w.max(crop_h) as f32).min(1.0);
-    let (model_src, model_mask) = if scale < 1.0 {
-        let ai_w = ((crop_w as f32 * scale).round() as u32).max(1);
-        let ai_h = ((crop_h as f32 * scale).round() as u32).max(1);
-        let mut mask = image::imageops::resize(
-            &mask_crop,
-            ai_w,
-            ai_h,
-            image::imageops::FilterType::Triangle,
-        );
-        mask.iter_mut().filter(|v| **v > 0).for_each(|v| *v = 255);
-        (
-            image::imageops::resize(&src_crop, ai_w, ai_h, image::imageops::FilterType::Lanczos3),
-            mask,
-        )
-    } else {
-        (src_crop.clone(), mask_crop.clone())
-    };
-
-    let generated = connector::process_cloud_inpainting(
-        CLOUD_API_URL,
-        &DynamicImage::ImageRgba8(model_src),
-        &DynamicImage::ImageLuma8(model_mask),
-        prompt,
-        token,
-    )
-    .await
-    .map_err(|e| e.to_string())?;
-
-    let mut patch = generated.to_rgba8();
-    if patch.dimensions() != (crop_w, crop_h) {
-        patch = image::imageops::resize(
-            &patch,
-            crop_w,
-            crop_h,
-            image::imageops::FilterType::Lanczos3,
-        );
-    }
-    let float_crop = source_image
-        .crop_imm(crop_x, crop_y, crop_w, crop_h)
-        .to_rgb32f();
-    match_grain(&mut patch, &float_crop, &mask_crop);
-
-    Ok((patch, crop_x, crop_y))
-}
-
-fn luma_noise_sigma(
-    (w, h): (u32, u32),
-    luma: impl Fn(u32, u32) -> f32,
-    include: impl Fn(u32, u32) -> bool,
-) -> Option<f32> {
-    let mut residuals = Vec::new();
-    for y in (1..h.saturating_sub(1)).step_by(2) {
-        for x in (1..w.saturating_sub(1)).step_by(2) {
-            if !include(x, y) {
-                continue;
-            }
-            let mut sum = 0.0;
-            for dy in 0..3 {
-                for dx in 0..3 {
-                    sum += luma(x + dx - 1, y + dy - 1);
-                }
-            }
-            residuals.push((luma(x, y) - sum / 9.0).abs());
-        }
-    }
-    if residuals.len() < 256 {
-        return None;
-    }
-    let mid = residuals.len() / 2;
-    let (_, median, _) = residuals.select_nth_unstable_by(mid, |a, b| a.total_cmp(b));
-    Some(*median * 1.4826 / (8.0f32 / 9.0).sqrt())
-}
-
 pub(crate) fn mix64(mut z: u64) -> u64 {
     z = z.wrapping_add(0x9e37_79b9_7f4a_7c15);
     z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
@@ -832,54 +718,6 @@ pub(crate) fn gaussian_noise(x: u32, y: u32) -> f32 {
     let u1 = ((a >> 40) as f32 + 1.0) / (1u32 << 24) as f32;
     let u2 = (b >> 40) as f32 / (1u32 << 24) as f32;
     (-2.0 * u1.ln()).sqrt() * (std::f32::consts::TAU * u2).cos()
-}
-
-fn match_grain(patch: &mut RgbaImage, source: &image::Rgb32FImage, fill: &GrayImage) {
-    const STEP: u32 = 8;
-    const QUANTIZATION_VARIANCE: f32 = 1.0 / 12.0;
-    let (w, h) = fill.dimensions();
-    let mut coarse = GrayImage::new(w.div_ceil(STEP), h.div_ceil(STEP));
-    for (x, y, v) in fill.enumerate_pixels() {
-        let c = coarse.get_pixel_mut(x / STEP, y / STEP);
-        c[0] = c[0].max(v[0]);
-    }
-    let ring = grayscale_dilate(&coarse, 6);
-
-    let source_luma = |x: u32, y: u32| {
-        let p = source.get_pixel(x, y);
-        (p[0].clamp(0.0, 1.0) + p[1].clamp(0.0, 1.0) + p[2].clamp(0.0, 1.0)) * 85.0
-    };
-    let patch_luma = |x: u32, y: u32| {
-        let p = patch.get_pixel(x, y);
-        (p[0] as f32 + p[1] as f32 + p[2] as f32) / 3.0
-    };
-    let Some(source_sigma) = luma_noise_sigma((w, h), source_luma, |x, y| {
-        fill.get_pixel(x, y)[0] == 0 && ring.get_pixel(x / STEP, y / STEP)[0] > 0
-    }) else {
-        return;
-    };
-    let Some(patch_sigma) =
-        luma_noise_sigma((w, h), patch_luma, |x, y| fill.get_pixel(x, y)[0] > 0)
-    else {
-        return;
-    };
-
-    let patch_variance = (patch_sigma * patch_sigma - QUANTIZATION_VARIANCE).max(0.0);
-    let missing = (source_sigma * source_sigma - patch_variance)
-        .max(0.0)
-        .sqrt();
-    if missing < 0.1 {
-        return;
-    }
-    for (x, y, pixel) in patch.enumerate_pixels_mut() {
-        if fill.get_pixel(x, y)[0] == 0 {
-            continue;
-        }
-        let n = gaussian_noise(x, y) * missing;
-        for c in &mut pixel.0[..3] {
-            *c = (*c as f32 + n).round().clamp(0.0, 255.0) as u8;
-        }
-    }
 }
 
 fn encode_generated_patch(

@@ -648,19 +648,13 @@
       "comingSoon": "Wkrótce",
       "connection": {
         "backendLabel": "Backend AI:",
-        "builtinDesc": "Używanie podstawowego wbudowanego AI. Wybierz Chmurę lub Złącze AI w ustawieniach do zastępowania generatywnego.",
+        "builtinDesc": "Używanie podstawowego wbudowanego AI. Wybierz Złącze AI w ustawieniach do zastępowania generatywnego.",
         "builtinLabel": "Wbudowane AI:",
-        "cloudLabel": "AI w Chmurze:",
         "connectorConnectedDesc": "Połączono z lokalnym backendem generatywnym.",
         "connectorDisconnectedDesc": "Dostępny tylko prosty inpainting. Uruchom swój lokalny backend.",
         "connectorLabel": "Złącze AI:",
-        "loginRequiredDesc": "Zaloguj się przez Ustawienia, aby korzystać z AI w Chmurze.",
-        "monthlyUsage": "Miesięczne użycie",
         "notDetected": "Nie wykryto",
-        "notLoggedIn": "Nie zalogowano",
-        "proRequiredDesc": "Wymagana subskrypcja Pro. Ulepsz w Ustawieniach.",
-        "ready": "Gotowe",
-        "upgradeRequired": "Wymagane ulepszenie"
+        "ready": "Gotowe"
       },
       "createNewTitle": "Utwórz nową edycję generatywną",
       "createNewTooltip": "Utwórz nową edycję {{name}}",
@@ -730,7 +724,7 @@
         "inpaintFast": "Szybki",
         "inpaintFastTooltip": "Szybkie wypełnienie małych plamek i prostych teł",
         "inpaintGenerative": "Generatywny",
-        "inpaintGenerativeSetup": "Skonfiguruj Chmurę lub Złącze AI w ustawieniach",
+        "inpaintGenerativeSetup": "Skonfiguruj Złącze AI w ustawieniach",
         "inpaintGenerativeTooltip": "Wypełnia zaznaczenie nową treścią wygenerowaną przez AI",
         "inpaintObject": "Obiekt",
         "inpaintObjectSetup": "Włącz „{{setting}}” w ustawieniach w sekcji „{{provider}}”",
@@ -1096,7 +1090,8 @@
       },
       "title": "Presety",
       "toasts": {
-        "importFailed": "Nie udało się zaimportować {{fileName}}: {{error}}"
+        "importFailed": "Nie udało się zaimportować {{fileName}}: {{error}}",
+        "importIncomplete": "{{fileName}}: niektórych masek nie udało się w pełni przekonwertować: {{masks}}"
       },
       "tooltips": {
         "explore": "Odkryj presety społeczności",
@@ -1687,6 +1682,7 @@
     },
     "splash": {
       "addFolder": "Dodaj folder",
+      "basedOn": "Oparte na RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Kontynuuj sesję",
       "contribute": "Współtwórz na GitHubie",
@@ -1931,7 +1927,7 @@
         "smartAsAlbums": "Albumy inteligentne zapisane jako zwykłe albumy"
       },
       "startFromEdits": "Zacznij od edycji z Lightrooma",
-      "startFromEditsTooltip": "Zdjęcia nieedytowane jeszcze w RapidRAW zaczynają od edycji z Lightrooma, w tym kadrowania i prostowania. Maski, usuwanie plam, korekcje obiektywu i profile aparatu nie są przenoszone.",
+      "startFromEditsTooltip": "Zdjęcia nieedytowane jeszcze w RapidRAW zaczynają od edycji z Lightrooma, w tym kadrowania, prostowania i masek. Usuwanie plam, korekcje obiektywu i profile aparatu nie są przenoszone.",
       "warnings_one": "{{count}} ostrzeżenie",
       "warnings_few": "{{count}} ostrzeżenia",
       "warnings_many": "{{count}} ostrzeżeń",
@@ -2866,29 +2862,6 @@
           "description": "Ukrywa wszystkie elementy sterujące AI. Istniejące edycje AI nadal są renderowane.",
           "title": "Bez AI"
         },
-        "cloud": {
-          "description": "Uruchamia edycje generatywne na serwerach RapidRAW w ramach subskrypcji. Te same wyniki co własny serwer, bez konfiguracji i mocnego GPU. Przy okazji wspierasz projekt.",
-          "signedIn": {
-            "active": "Subskrypcja w chmurze jest aktywna",
-            "inactive": "Brak aktywnej subskrypcji",
-            "logout": "Wyloguj się",
-            "manage": "Zarządzaj",
-            "usage": "Miesięczne zużycie",
-            "usageStats": "{{requests}} / {{limit}} żądań"
-          },
-          "signedOut": {
-            "noAccount": "Nie masz konta?",
-            "signup": "Zarejestruj się na stronie",
-            "upgradeBtn": "Ulepsz na stronie",
-            "upgradeDesc": "Aby użyć funkcji AI w chmurze, potrzebujesz subskrypcji."
-          },
-          "statuses": {
-            "connecting": "Łączenie…",
-            "retry": "Ponów próbę połączenia",
-            "unsupported": "Logowanie w chmurze jest obecnie dostępne tylko na komputerach."
-          },
-          "title": "Usługa w chmurze"
-        },
         "connector": {
           "address": "Adres Złącza AI",
           "addressDesc": "Adres i port Twojego uruchomionego AI Connector.",
@@ -2909,7 +2882,6 @@
         "providers": {
           "aiConnector": "Złącze AI",
           "aiFree": "Bez AI",
-          "cloud": "Chmura",
           "cpu": "Wbudowane"
         },
         "title": "Generatywne AI"
@@ -3127,6 +3099,7 @@
         "negpy": "Za inspirację stojącą za rozwiązaniem do inwersji negatywów.",
         "nind": "Za dostarczenie modeli AI, które stanowią silnik odszumiający RapidRAW.",
         "parakeet": "Za model rozpoznawania mowy, który tworzy automatyczne napisy do filmów (CC BY 4.0, eksport ONNX autorstwa istupakov).",
+        "rapidraw": "Edytor, na którym zbudowano Fobos, autorstwa Timona Kächa i współtwórców. Licencja AGPL-3.0.",
         "rawler": "Za świetną bibliotekę w Rust, dostarczającą fundament dla przetwarzania plików RAW w tym projekcie.",
         "sam2": "Za dostarczenie bazowego modelu do wykrywania i wycinania obiektów za pomocą AI.",
         "span": "Za bazowy model AI w RapidRes, powiększaniu 2x AI w RapidRAW, dostrojony przez RapidRAW do własnego przetwarzania RAW (autor Philip Hofmann, CC BY 4.0).",

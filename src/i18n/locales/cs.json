@@ -648,19 +648,13 @@
       "comingSoon": "Již brzy",
       "connection": {
         "backendLabel": "AI Backend:",
-        "builtinDesc": "Používá se základní vestavěná AI. Pro generativní náhradu vyberte v nastavení Cloud nebo AI konektor.",
+        "builtinDesc": "Používá se základní vestavěná AI. Pro generativní náhradu vyberte v nastavení AI konektor.",
         "builtinLabel": "Vestavěná AI:",
-        "cloudLabel": "Cloud AI:",
         "connectorConnectedDesc": "Připojeno k místnímu generativnímu backendu.",
         "connectorDisconnectedDesc": "K dispozici je pouze jednoduchá retuš. Spusťte lokální backend.",
         "connectorLabel": "AI konektor:",
-        "loginRequiredDesc": "Chcete-li používat Cloud AI, přihlaste se přes nastavení.",
-        "monthlyUsage": "Měsíční využití",
         "notDetected": "Nezjištěno",
-        "notLoggedIn": "Nepřihlášen",
-        "proRequiredDesc": "Vyžaduje se předplatné Pro. Upgrade provedete v nastavení.",
-        "ready": "Připraven",
-        "upgradeRequired": "Je vyžadován upgrade"
+        "ready": "Připraven"
       },
       "createNewTitle": "Vytvořit novou generativní úpravu",
       "createNewTooltip": "Vytvořit novou úpravu: {{name}}",
@@ -730,7 +724,7 @@
         "inpaintFast": "Rychlý",
         "inpaintFastTooltip": "Rychlé vyplnění malých skvrn a jednoduchého pozadí",
         "inpaintGenerative": "Generativní",
-        "inpaintGenerativeSetup": "Nastavte Cloud nebo AI konektor v nastavení",
+        "inpaintGenerativeSetup": "Nastavte AI konektor v nastavení",
         "inpaintGenerativeTooltip": "Vyplní výběr novým obsahem vytvořeným pomocí AI",
         "inpaintObject": "Objekt",
         "inpaintObjectSetup": "Zapněte „{{setting}}“ v nastavení v části „{{provider}}“",
@@ -1096,7 +1090,8 @@
       },
       "title": "Předvolby",
       "toasts": {
-        "importFailed": "Import souboru {{fileName}} se nezdařil: {{error}}"
+        "importFailed": "Import souboru {{fileName}} se nezdařil: {{error}}",
+        "importIncomplete": "{{fileName}}: některé masky se nepodařilo převést úplně: {{masks}}"
       },
       "tooltips": {
         "explore": "Prozkoumejte předvolby komunity",
@@ -1687,6 +1682,7 @@
     },
     "splash": {
       "addFolder": "Přidat složku",
+      "basedOn": "Založeno na RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Pokračovat v relaci",
       "contribute": "Přispějte na GitHubu",
@@ -1931,7 +1927,7 @@
         "smartAsAlbums": "Chytrá alba uložená jako běžná alba"
       },
       "startFromEdits": "Začít z úprav Lightroomu",
-      "startFromEditsTooltip": "Fotky, které ještě nebyly upraveny v RapidRAW, začnou z úprav z Lightroomu včetně oříznutí a narovnání. Masky, odstranění skvrn, korekce objektivu a profily fotoaparátu se nepřenesou.",
+      "startFromEditsTooltip": "Fotky, které ještě nebyly upraveny v RapidRAW, začnou z úprav z Lightroomu včetně oříznutí, narovnání a masek. Odstranění skvrn, korekce objektivu a profily fotoaparátu se nepřenesou.",
       "warnings_one": "{{count}} upozornění",
       "warnings_few": "{{count}} upozornění",
       "warnings_many": "{{count}} upozornění",
@@ -2866,29 +2862,6 @@
           "description": "Skryje všechny ovládací prvky AI. Stávající AI úpravy se stále vykreslují.",
           "title": "Bez AI"
         },
-        "cloud": {
-          "description": "S předplatným spouští generativní úpravy na serverech RapidRAW. Stejné výsledky jako vlastní hosting bez nastavování a výkonného GPU. Zároveň tím podpoříte projekt.",
-          "signedIn": {
-            "active": "Cloudové předplatné je aktivní",
-            "inactive": "Žádné aktivní předplatné",
-            "logout": "Odhlásit se",
-            "manage": "Spravovat",
-            "usage": "Měsíční využití",
-            "usageStats": "{{requests}} / {{limit}} žádostí"
-          },
-          "signedOut": {
-            "noAccount": "Nemáte účet?",
-            "signup": "Zaregistrujte se na webu",
-            "upgradeBtn": "Upgrade na webu",
-            "upgradeDesc": "Chcete-li používat funkce Cloud AI, potřebujete cloudové předplatné."
-          },
-          "statuses": {
-            "connecting": "Připojování…",
-            "retry": "Opakovat připojení",
-            "unsupported": "Přihlášení do cloudu je momentálně k dispozici pouze na počítači."
-          },
-          "title": "Cloudová služba"
-        },
         "connector": {
           "address": "Adresa konektoru AI",
           "addressDesc": "Adresa a port vašeho spuštěného AI Connectoru.",
@@ -2909,7 +2882,6 @@
         "providers": {
           "aiConnector": "AI konektor",
           "aiFree": "Bez AI",
-          "cloud": "Cloud",
           "cpu": "Vestavěná"
         },
         "title": "Generativní AI"
@@ -3127,6 +3099,7 @@
         "negpy": "Za inspiraci pro logiku převodu negativů.",
         "nind": "Za poskytování modelů AI, které pohánějí funkce redukce šumu AI v RapidRAW.",
         "parakeet": "Za model rozpoznávání řeči, který vytváří automatické titulky k videu (CC BY 4.0, export ONNX od istupakov).",
+        "rapidraw": "Editor, na kterém je Fobos postaven, od Timona Käche a přispěvatelů. Licence AGPL-3.0.",
         "rawler": "Za vynikající knihovnu (crate) v Rustu, která poskytuje základ pro zpracování souborů RAW v tomto projektu.",
         "sam2": "Za poskytnutí základního modelu používaného pro AI detekci objektů.",
         "span": "Za základní model AI pro RapidRes, 2x AI zvětšování v RapidRAW, který RapidRAW doladil na vlastním zpracování RAW (autor Philip Hofmann, CC BY 4.0).",

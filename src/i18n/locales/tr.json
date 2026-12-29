@@ -564,19 +564,13 @@
       "comingSoon": "Çok Yakında",
       "connection": {
         "backendLabel": "Yapay Zekâ Altyapısı:",
-        "builtinDesc": "Yerleşik temel yapay zekâ kullanılıyor. Üretken değiştirme için Ayarlardan Bulut veya Yapay Zekâ Bağlayıcısı'nı seçin.",
+        "builtinDesc": "Yerleşik temel yapay zekâ kullanılıyor. Üretken değiştirme için Ayarlardan Yapay Zekâ Bağlayıcısı'nı seçin.",
         "builtinLabel": "Yerleşik Yapay Zekâ:",
-        "cloudLabel": "Bulut Yapay Zekâ:",
         "connectorConnectedDesc": "Yerel üretken altyapıya bağlandı.",
         "connectorDisconnectedDesc": "Yalnızca basit onarım kullanılabilir. Yerel altyapınızı başlatın.",
         "connectorLabel": "Yapay Zekâ Bağlayıcısı:",
-        "loginRequiredDesc": "Bulut Yapay Zekâ'yı kullanmak için Ayarlardan oturum açın.",
-        "monthlyUsage": "Aylık Kullanım",
         "notDetected": "Algılanmadı",
-        "notLoggedIn": "Oturum Açılmadı",
-        "proRequiredDesc": "Pro abonelik gerekir. Ayarlardan yükseltin.",
-        "ready": "Hazır",
-        "upgradeRequired": "Yükseltme Gerekli"
+        "ready": "Hazır"
       },
       "createNewTitle": "Yeni Üretken Düzenleme Oluştur",
       "createNewTooltip": "Yeni {{name}} Düzenlemesi Oluştur",
@@ -636,7 +630,7 @@
         "inpaintFast": "Hızlı",
         "inpaintFastTooltip": "Küçük lekeler ve sade arka planlar için hızlı doldurma",
         "inpaintGenerative": "Üretken",
-        "inpaintGenerativeSetup": "Ayarlardan Bulut veya Yapay Zekâ Bağlayıcısı'nı yapılandırın",
+        "inpaintGenerativeSetup": "Ayarlardan Yapay Zekâ Bağlayıcısı'nı yapılandırın",
         "inpaintGenerativeTooltip": "Seçimi yapay zekâ ile üretilen yeni içerikle doldurur",
         "inpaintObject": "Nesne",
         "inpaintObjectSetup": "Ayarlarda \"{{provider}}\" altında \"{{setting}}\" seçeneğini açın",
@@ -1000,7 +994,8 @@
       },
       "title": "Ön Ayarlar",
       "toasts": {
-        "importFailed": "{{fileName}} içe aktarılamadı: {{error}}"
+        "importFailed": "{{fileName}} içe aktarılamadı: {{error}}",
+        "importIncomplete": "{{fileName}}: bazı maskeler tam olarak dönüştürülemedi: {{masks}}"
       },
       "tooltips": {
         "explore": "Topluluk Ön Ayarlarını Keşfet",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "Klasör Ekle",
+      "basedOn": "RapidRAW tabanlı",
       "brand": "RapidRAW",
       "continueSession": "Oturuma Devam Et",
       "contribute": "GitHub'da Katkıda Bulunun",
@@ -1801,7 +1797,7 @@
         "smartAsAlbums": "Albüm olarak tutulan akıllı albümler"
       },
       "startFromEdits": "Lightroom düzenlemeleriyle başla",
-      "startFromEditsTooltip": "RapidRAW'da henüz düzenlenmemiş fotoğraflar, kırpma ve düzleştirme dahil Lightroom düzenlemeleriyle başlar. Maskeler, leke giderme, lens düzeltmeleri ve kamera profilleri aktarılmaz.",
+      "startFromEditsTooltip": "RapidRAW'da henüz düzenlenmemiş fotoğraflar, kırpma, düzleştirme ve maskeler dahil Lightroom düzenlemeleriyle başlar. Leke giderme, lens düzeltmeleri ve kamera profilleri aktarılmaz.",
       "warnings_one": "{{count}} uyarı",
       "warnings_other": "{{count}} uyarı",
       "import": "İçe Aktar",
@@ -2674,29 +2670,6 @@
           "description": "Tüm yapay zekâ denetimlerini gizler. Mevcut yapay zekâ düzenlemeleri yine de işlenir.",
           "title": "Yapay Zekâsız"
         },
-        "cloud": {
-          "description": "Üretken düzenlemeleri abonelikle RapidRAW sunucularında çalıştırır. Kurulum veya güçlü bir GPU gerektirmeden kendi sunucunuzda çalıştırmayla aynı sonuçları verir. Projeyi de destekler.",
-          "signedIn": {
-            "active": "Bulut Aboneliği Etkin",
-            "inactive": "Etkin Abonelik Yok",
-            "logout": "Oturumu Kapat",
-            "manage": "Yönet",
-            "usage": "Aylık Kullanım",
-            "usageStats": "{{requests}} / {{limit}} istek"
-          },
-          "signedOut": {
-            "noAccount": "Hesabınız yok mu?",
-            "signup": "Web sitesinde kaydolun",
-            "upgradeBtn": "Web Sitesinde Yükseltin",
-            "upgradeDesc": "Bulut Yapay Zekâ özelliklerini kullanmak için Bulut aboneliği gerekir."
-          },
-          "statuses": {
-            "connecting": "Bağlanıyor…",
-            "retry": "Bağlantıyı Yeniden Dene",
-            "unsupported": "Bulut oturum açma şu anda yalnızca masaüstünde kullanılabilir."
-          },
-          "title": "Bulut Hizmeti"
-        },
         "connector": {
           "address": "Yapay Zekâ Bağlayıcısı Adresi",
           "addressDesc": "Çalışan Yapay Zekâ Bağlayıcınızın adresi ve bağlantı noktası.",
@@ -2717,7 +2690,6 @@
         "providers": {
           "aiConnector": "Yapay Zekâ Bağlayıcısı",
           "aiFree": "Yapay Zekâsız",
-          "cloud": "Bulut",
           "cpu": "Yerleşik"
         },
         "title": "Üretken Yapay Zekâ"
@@ -2933,6 +2905,7 @@
         "negpy": "Negatif dönüştürme mantığının ilham kaynağı için.",
         "nind": "RapidRAW'daki yapay zekâ gürültü azaltma yeteneklerini sağlayan yapay zekâ modellerini sunduğu için.",
         "parakeet": "Otomatik video altyazıları oluşturan konuşma tanıma modeli için (CC BY 4.0, ONNX dışa aktarımı istupakov tarafından).",
+        "rapidraw": "Fobos'un üzerine kurulduğu düzenleyici; Timon Käch ve katkıda bulunanlar tarafından. AGPL-3.0 lisanslı.",
         "rawler": "Bu projede RAW dosya işlemenin temelini sağlayan mükemmel Rust paketi için.",
         "sam2": "Yapay zekâ özne algılama yeteneklerinde kullanılan temel modeli sağladığı için.",
         "span": "RapidRAW'ın 2x yapay zekâ büyütmesi RapidRes'in arkasındaki, RapidRAW tarafından kendi RAW işlem hattında ince ayar yapılmış temel yapay zekâ modeli için (Philip Hofmann, CC BY 4.0).",

@@ -564,19 +564,13 @@
       "comingSoon": "Binnenkort beschikbaar",
       "connection": {
         "backendLabel": "AI-backend:",
-        "builtinDesc": "Gebruikt de ingebouwde basis-AI. Selecteer Cloud of AI Connector in instellingen voor generatieve vervanging.",
+        "builtinDesc": "Gebruikt de ingebouwde basis-AI. Selecteer AI Connector in instellingen voor generatieve vervanging.",
         "builtinLabel": "Ingebouwde AI:",
-        "cloudLabel": "Cloud AI:",
         "connectorConnectedDesc": "Verbonden met lokale generatieve backend.",
         "connectorDisconnectedDesc": "Alleen eenvoudig inpainting beschikbaar. Start uw lokale backend.",
         "connectorLabel": "AI Connector:",
-        "loginRequiredDesc": "Meld u aan via Instellingen om Cloud AI te gebruiken.",
-        "monthlyUsage": "Maandelijks gebruik",
         "notDetected": "Niet gedetecteerd",
-        "notLoggedIn": "Niet aangemeld",
-        "proRequiredDesc": "Pro-abonnement vereist. Upgrade in Instellingen.",
-        "ready": "Gereed",
-        "upgradeRequired": "Upgrade vereist"
+        "ready": "Gereed"
       },
       "createNewTitle": "Nieuwe generatieve bewerking maken",
       "createNewTooltip": "Nieuwe {{name}} bewerking maken",
@@ -636,7 +630,7 @@
         "inpaintFast": "Snel",
         "inpaintFastTooltip": "Snelle vulling voor kleine vlekken en eenvoudige achtergronden",
         "inpaintGenerative": "Generatief",
-        "inpaintGenerativeSetup": "Stel Cloud of AI Connector in via de instellingen",
+        "inpaintGenerativeSetup": "Stel AI Connector in via de instellingen",
         "inpaintGenerativeTooltip": "Vult de selectie met nieuwe, door AI gegenereerde inhoud",
         "inpaintObject": "Object",
         "inpaintObjectSetup": "Schakel \"{{setting}}\" in bij de instellingen onder \"{{provider}}\"",
@@ -1000,7 +994,8 @@
       },
       "title": "Voorinstellingen",
       "toasts": {
-        "importFailed": "Importeren van {{fileName}} mislukt: {{error}}"
+        "importFailed": "Importeren van {{fileName}} mislukt: {{error}}",
+        "importIncomplete": "{{fileName}}: sommige maskers konden niet volledig worden omgezet: {{masks}}"
       },
       "tooltips": {
         "explore": "Community-voorinstellingen verkennen",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "Map toevoegen",
+      "basedOn": "Gebaseerd op RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Sessie voortzetten",
       "contribute": "Bijdragen op GitHub",
@@ -1801,7 +1797,7 @@
         "smartAsAlbums": "Slimme albums bewaard als gewone albums"
       },
       "startFromEdits": "Beginnen vanaf Lightroom-bewerkingen",
-      "startFromEditsTooltip": "Foto’s die nog niet in RapidRAW zijn bewerkt, beginnen met hun Lightroom-bewerkingen, inclusief uitsnijden en rechtzetten. Maskers, vlekverwijdering, lenscorrecties en cameraprofielen worden niet overgenomen.",
+      "startFromEditsTooltip": "Foto’s die nog niet in RapidRAW zijn bewerkt, beginnen met hun Lightroom-bewerkingen, inclusief uitsnijden, rechtzetten en maskers. Vlekverwijdering, lenscorrecties en cameraprofielen worden niet overgenomen.",
       "warnings_one": "{{count}} waarschuwing",
       "warnings_other": "{{count}} waarschuwingen",
       "import": "Importeren",
@@ -2674,29 +2670,6 @@
           "description": "Verbergt alle AI-bedieningselementen. Bestaande AI-bewerkingen worden nog steeds gerenderd.",
           "title": "Zonder AI"
         },
-        "cloud": {
-          "description": "Voert generatieve bewerkingen uit op RapidRAW-servers, met een abonnement. Dezelfde resultaten als zelfhosting, zonder installatie of krachtige GPU. Het steunt ook het project.",
-          "signedIn": {
-            "active": "Cloudabonnement actief",
-            "inactive": "Geen actief abonnement",
-            "logout": "Afmelden",
-            "manage": "Beheren",
-            "usage": "Maandelijks gebruik",
-            "usageStats": "{{requests}} / {{limit}} verzoeken"
-          },
-          "signedOut": {
-            "noAccount": "Nog geen account?",
-            "signup": "Registreren op de website",
-            "upgradeBtn": "Upgraden op website",
-            "upgradeDesc": "Om Cloud AI-functies te gebruiken heeft u een cloudabonnement nodig."
-          },
-          "statuses": {
-            "connecting": "Verbinden…",
-            "retry": "Verbinding opnieuw proberen",
-            "unsupported": "Aanmelden bij de cloud is momenteel alleen beschikbaar op desktop."
-          },
-          "title": "Cloudservice"
-        },
         "connector": {
           "address": "Adres van AI Connector",
           "addressDesc": "Adres en poort van je actieve AI Connector.",
@@ -2717,7 +2690,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "Zonder AI",
-          "cloud": "Cloud",
           "cpu": "Ingebouwd"
         },
         "title": "Generatieve AI"
@@ -2933,6 +2905,7 @@
         "negpy": "Voor de inspiratie achter de negatief-omzetlogica.",
         "nind": "Voor het leveren van AI-modellen die de AI-ruisonderdrukkingsmogelijkheden in RapidRAW aandrijven.",
         "parakeet": "Voor het spraakherkenningsmodel dat automatische video-ondertitels maakt (CC BY 4.0, ONNX-export door istupakov).",
+        "rapidraw": "De editor waarop Fobos is gebouwd, van Timon Käch en bijdragers. Licentie: AGPL-3.0.",
         "rawler": "Voor de uitstekende Rust-crate die de basis vormt voor RAW-bestandsverwerking in dit project.",
         "sam2": "Voor het leveren van het basismodel dat wordt gebruikt voor de AI-onderwerpdetectiemogelijkheden.",
         "span": "Voor het basis-AI-model achter RapidRes, de 2x AI-vergroting van RapidRAW, door RapidRAW verfijnd op de eigen RAW-verwerking (door Philip Hofmann, CC BY 4.0).",

@@ -8,17 +8,17 @@ local LrTasks = import 'LrTasks'
 
 local json = require 'json'
 
-local logger = LrLogger('RapidRAWSync')
+local logger = LrLogger('FobosSync')
 logger:enable('logfile')
 
-local CHANGES_FILE = 'RapidRAW-changes.json'
-local CHANGES_FORMAT = 'rapidraw.lightroom.changes'
-local ACK_FORMAT = 'rapidraw.lightroom.ack'
+local CHANGES_FILE = 'Fobos-changes.json'
+local CHANGES_FORMAT = 'fobos.lightroom.changes'
+local ACK_FORMAT = 'fobos.lightroom.ack'
 local FORMAT_VERSION = 1
 local POLL_SECONDS = 30
 local WRITE_TIMEOUT = 30
 local CAPTURE_TOLERANCE = 26 * 60 * 60
-local ACTION_NAME = 'Sync from RapidRAW'
+local ACTION_NAME = 'Sync from Fobos'
 local SEPARATOR = '\31'
 local COLOR_LABELS = {
   red = true,
@@ -41,7 +41,7 @@ local function bridgeFolder(catalog)
   if not path then
     return nil
   end
-  return LrPathUtils.removeExtension(path) .. '.rapidraw'
+  return LrPathUtils.removeExtension(path) .. '.fobos'
 end
 
 local function pathKey(path)
@@ -84,7 +84,7 @@ local function claim(folder)
   if not LrFileUtils.exists(changes) then
     return nil
   end
-  local name = string.format('RapidRAW-applying-%d-%06d.json', os.time(), math.random(0, 999999))
+  local name = string.format('Fobos-applying-%d-%06d.json', os.time(), math.random(0, 999999))
   local claimed = LrPathUtils.child(folder, name)
   local moved = LrTasks.pcall(LrFileUtils.move, changes, claimed)
   if not moved or not LrFileUtils.exists(claimed) then
@@ -538,7 +538,7 @@ local function runOnce()
   end
   ack.changes = LrPathUtils.leafName(claimed)
   local safeBatch = data.batch:gsub('[^%w%._%-]', '_')
-  local target = LrPathUtils.child(folder, 'RapidRAW-ack-' .. safeBatch .. '.json')
+  local target = LrPathUtils.child(folder, 'Fobos-ack-' .. safeBatch .. '.json')
   local ok, writeProblem = writeFile(target, json.encode(ack))
   if not ok then
     error('Could not write ' .. target .. ': ' .. tostring(writeProblem), 0)
@@ -555,11 +555,11 @@ end
 
 local function describe(result)
   if result.problem == 'newer' then
-    return 'This version of the RapidRAW plug-in is too old for the changes RapidRAW sent. Install the plug-in again from RapidRAW.'
+    return 'This version of the Fobos plug-in is too old for the changes Fobos sent. Install the plug-in again from Fobos.'
   elseif result.busy then
-    return 'Lightroom was busy. RapidRAW changes will be applied on the next sync.'
+    return 'Lightroom was busy. Fobos changes will be applied on the next sync.'
   elseif result.idle then
-    return 'No changes from RapidRAW.'
+    return 'No changes from Fobos.'
   end
   local parts = {
     plural(result.photos or 0, 'photo updated', 'photos updated'),
@@ -582,9 +582,9 @@ function Sync.run(interactive)
   local ok, result = LrTasks.pcall(runOnce)
   Sync.running = false
   if not ok then
-    logger:error('Sync from RapidRAW failed: ' .. tostring(result))
+    logger:error('Sync from Fobos failed: ' .. tostring(result))
     if interactive then
-      LrDialogs.message('RapidRAW', tostring(result), 'critical')
+      LrDialogs.message('Fobos', tostring(result), 'critical')
     end
     return nil
   end
@@ -593,7 +593,7 @@ function Sync.run(interactive)
     if LrDialogs.showBezel then
       LrDialogs.showBezel(message)
     else
-      LrDialogs.message('RapidRAW', message, 'info')
+      LrDialogs.message('Fobos', message, 'info')
     end
   end
   return result

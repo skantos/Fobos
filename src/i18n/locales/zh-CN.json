@@ -564,19 +564,13 @@
       "comingSoon": "即将推出",
       "connection": {
         "backendLabel": "AI 后端：",
-        "builtinDesc": "使用基础内置 AI。在设置中选择云端或 AI 连接器以使用生成式替换。",
+        "builtinDesc": "使用基础内置 AI。在设置中选择 AI 连接器以使用生成式替换。",
         "builtinLabel": "内置 AI：",
-        "cloudLabel": "云端 AI：",
         "connectorConnectedDesc": "已连接到本地生成式后端。",
         "connectorDisconnectedDesc": "仅可使用简单修复。请启动您的本地后端。",
         "connectorLabel": "AI 连接器：",
-        "loginRequiredDesc": "通过设置登录以使用云端 AI。",
-        "monthlyUsage": "月度使用量",
         "notDetected": "未检测到",
-        "notLoggedIn": "未登录",
-        "proRequiredDesc": "需要 Pro 订阅。请在设置中升级。",
-        "ready": "就绪",
-        "upgradeRequired": "需要升级"
+        "ready": "就绪"
       },
       "createNewTitle": "创建新的生成式编辑",
       "createNewTooltip": "创建新的 {{name}} 编辑",
@@ -636,7 +630,7 @@
         "inpaintFast": "快速",
         "inpaintFastTooltip": "快速填充小瑕疵和简单背景",
         "inpaintGenerative": "生成式",
-        "inpaintGenerativeSetup": "请在设置中配置云端或 AI 连接器",
+        "inpaintGenerativeSetup": "请在设置中配置 AI 连接器",
         "inpaintGenerativeTooltip": "用 AI 生成的新内容填充选区",
         "inpaintObject": "物体",
         "inpaintObjectSetup": "请在设置的“{{provider}}”中开启“{{setting}}”",
@@ -1000,7 +994,8 @@
       },
       "title": "预设",
       "toasts": {
-        "importFailed": "导入 {{fileName}} 失败: {{error}}"
+        "importFailed": "导入 {{fileName}} 失败: {{error}}",
+        "importIncomplete": "{{fileName}}：部分蒙版未能完全转换：{{masks}}"
       },
       "tooltips": {
         "explore": "探索社区预设",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "添加文件夹",
+      "basedOn": "基于 RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "继续会话",
       "contribute": "在 GitHub 上贡献",
@@ -1796,7 +1792,7 @@
         "smartAsAlbums": "作为普通相册保留的智能相册"
       },
       "startFromEdits": "从 Lightroom 的编辑开始",
-      "startFromEditsTooltip": "尚未在 RapidRAW 中编辑的照片将从其 Lightroom 编辑开始，包括裁剪和拉直。蒙版、污点去除、镜头校正和相机配置文件不会转换。",
+      "startFromEditsTooltip": "尚未在 RapidRAW 中编辑的照片将从其 Lightroom 编辑开始，包括裁剪、拉直和蒙版。污点去除、镜头校正和相机配置文件不会转换。",
       "warnings_other": "{{count}} 个警告",
       "import": "导入",
       "cancel": "取消",
@@ -2651,29 +2647,6 @@
           "description": "隐藏所有 AI 控件。已有的 AI 编辑仍会渲染。",
           "title": "无 AI"
         },
-        "cloud": {
-          "description": "通过订阅在 RapidRAW 服务器上运行生成式编辑。无需设置或强大的 GPU，即可获得与自托管相同的结果，同时也是对本项目的支持。",
-          "signedIn": {
-            "active": "云端订阅已激活",
-            "inactive": "无有效订阅",
-            "logout": "退出登录",
-            "manage": "管理",
-            "usage": "月度使用量",
-            "usageStats": "{{requests}} / {{limit}} 请求"
-          },
-          "signedOut": {
-            "noAccount": "还没有账户？",
-            "signup": "在网站上注册",
-            "upgradeBtn": "在网站上升级",
-            "upgradeDesc": "要使用云端 AI 功能，您需要订阅云端服务。"
-          },
-          "statuses": {
-            "connecting": "正在连接…",
-            "retry": "重试连接",
-            "unsupported": "云端登录目前仅在桌面设备上可用。"
-          },
-          "title": "云端服务"
-        },
         "connector": {
           "address": "AI 连接器地址",
           "addressDesc": "正在运行的 AI Connector 的地址和端口。",
@@ -2694,7 +2667,6 @@
         "providers": {
           "aiConnector": "AI 连接器",
           "aiFree": "无 AI",
-          "cloud": "云端",
           "cpu": "内置"
         },
         "title": "生成式 AI"
@@ -2909,6 +2881,7 @@
         "negpy": "为负片转换逻辑提供了灵感。",
         "nind": "感谢其提供的 AI 模型，驱动了 RapidRAW 中的 AI 降噪功能。",
         "parakeet": "感谢提供用于自动生成视频字幕的语音识别模型（CC BY 4.0，ONNX 导出由 istupakov 完成）。",
+        "rapidraw": "Fobos 所基于的编辑器，由 Timon Käch 及贡献者开发。采用 AGPL-3.0 许可。",
         "rawler": "感谢其优秀的 Rust 库，构成了本项目 RAW 文件处理的基础。",
         "sam2": "感谢提供基础模型，用于 AI 主体检测功能。",
         "span": "RapidRAW 的 AI 2 倍放大功能 RapidRes 的基础 AI 模型，由 RapidRAW 针对自身的 RAW 处理流程进行微调（作者 Philip Hofmann，CC BY 4.0）。",

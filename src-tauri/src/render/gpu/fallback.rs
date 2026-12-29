@@ -27,7 +27,7 @@ pub fn app_version() -> String {
 }
 
 pub fn gpu_identity(adapter: &str) -> String {
-    format!("{}, RapidRAW {}", adapter, app_version())
+    format!("{}, Fobos {}", adapter, app_version())
 }
 
 fn data_file(name: &str) -> Option<PathBuf> {

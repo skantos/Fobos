@@ -4,7 +4,6 @@ import { toast } from 'react-toastify';
 import { useEditorStore } from '../store/useEditorStore';
 import { useProcessStore } from '../store/useProcessStore';
 import { reloadAdjustmentsForPaths, useEditorActions } from './useEditorActions';
-import { useCloudStore } from '../store/useCloudStore';
 import { Adjustments, AiPatch, InpaintMode, MaskContainer, Coord, isStampPatch } from '../utils/adjustments';
 import { SubMask } from '../types/masks';
 import { geometryAnchor } from '../utils/maskUtils';
@@ -51,7 +50,6 @@ const updateWhere = <T>(items: Array<T>, matches: (item: T) => boolean, update: 
 export function useAiMasking() {
   const { setAdjustments } = useEditorActions();
   const setEditor = useEditorStore((state) => state.setEditor);
-  const getToken = useCloudStore((s) => s.getToken);
   const registerAiTask = useProcessStore((state) => state.registerAiTask);
   const unregisterAiTask = useProcessStore((state) => state.unregisterAiTask);
 
@@ -164,7 +162,6 @@ export function useAiMasking() {
 
   const handleGenerativeReplace = useCallback(
     async (patchId: string, prompt: string, mode: InpaintMode) => {
-      const token = await getToken();
       const target = editTarget();
       if (!target) return;
 
@@ -182,7 +179,6 @@ export function useAiMasking() {
           patchDefinition: patchDefinition,
           path: target.path,
           mode,
-          token: token || null,
           taskId: patchId,
         });
 
@@ -196,9 +192,6 @@ export function useAiMasking() {
             (p) => ({ ...p, ...result }),
           ),
         );
-        if (mode === 'generative') {
-          useCloudStore.getState().fetchUsage();
-        }
       } catch (err: any) {
         if (!String(err).includes('cancelled')) {
           toast.error(`AI Replace Failed: ${err}`);
@@ -207,7 +200,7 @@ export function useAiMasking() {
         unregisterAiTask(patchId);
       }
     },
-    [updateContainers, getToken, registerAiTask, unregisterAiTask, setEditor],
+    [updateContainers, registerAiTask, unregisterAiTask, setEditor],
   );
 
   const handleDeleteMaskContainer = useCallback(

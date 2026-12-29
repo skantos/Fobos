@@ -564,19 +564,13 @@
       "comingSoon": "Sắp có",
       "connection": {
         "backendLabel": "Máy AI:",
-        "builtinDesc": "Đang dùng AI có sẵn cơ bản. Chọn Đám mây hoặc AI Connector trong Cài đặt để dùng thay thế bằng AI tạo sinh.",
+        "builtinDesc": "Đang dùng AI có sẵn cơ bản. Chọn AI Connector trong Cài đặt để dùng thay thế bằng AI tạo sinh.",
         "builtinLabel": "AI có sẵn:",
-        "cloudLabel": "AI đám mây:",
         "connectorConnectedDesc": "Đã kết nối máy AI tạo sinh chạy trên máy.",
         "connectorDisconnectedDesc": "Chỉ có lấp vùng đơn giản. Hãy bật máy AI trên máy của bạn.",
         "connectorLabel": "AI Connector:",
-        "loginRequiredDesc": "Đăng nhập trong Cài đặt để dùng AI đám mây.",
-        "monthlyUsage": "Đã dùng trong tháng",
         "notDetected": "Không tìm thấy",
-        "notLoggedIn": "Chưa đăng nhập",
-        "proRequiredDesc": "Cần gói Pro. Nâng cấp trong Cài đặt.",
-        "ready": "Sẵn sàng",
-        "upgradeRequired": "Cần nâng cấp"
+        "ready": "Sẵn sàng"
       },
       "createNewTitle": "Tạo chỉnh sửa AI tạo sinh mới",
       "createNewTooltip": "Tạo chỉnh sửa {{name}} mới",
@@ -636,7 +630,7 @@
         "inpaintFast": "Nhanh",
         "inpaintFastTooltip": "Lấp nhanh cho vết nhỏ và nền đơn giản",
         "inpaintGenerative": "Tạo sinh",
-        "inpaintGenerativeSetup": "Thiết lập Đám mây hoặc AI Connector trong Cài đặt",
+        "inpaintGenerativeSetup": "Thiết lập AI Connector trong Cài đặt",
         "inpaintGenerativeTooltip": "Lấp vùng chọn bằng nội dung mới do AI tạo",
         "inpaintObject": "Vật thể",
         "inpaintObjectSetup": "Bật \"{{setting}}\" trong Cài đặt, mục \"{{provider}}\"",
@@ -1000,7 +994,8 @@
       },
       "title": "Preset",
       "toasts": {
-        "importFailed": "Không nhập được {{fileName}}: {{error}}"
+        "importFailed": "Không nhập được {{fileName}}: {{error}}",
+        "importIncomplete": "{{fileName}}: một số mask không thể chuyển đổi hoàn toàn: {{masks}}"
       },
       "tooltips": {
         "explore": "Xem preset cộng đồng",
@@ -1567,6 +1562,7 @@
     },
     "splash": {
       "addFolder": "Thêm thư mục",
+      "basedOn": "Dựa trên RapidRAW",
       "brand": "RapidRAW",
       "continueSession": "Tiếp tục phiên trước",
       "contribute": "Đóng góp trên GitHub",
@@ -1796,7 +1792,7 @@
         "smartAsAlbums": "Album thông minh giữ dạng album thường"
       },
       "startFromEdits": "Bắt đầu từ chỉnh sửa của Lightroom",
-      "startFromEditsTooltip": "Ảnh chưa chỉnh trong RapidRAW sẽ bắt đầu từ chỉnh sửa của Lightroom, gồm cả cắt và cân thẳng. Mask, xoá vết, sửa lỗi ống kính và hồ sơ máy ảnh không được chuyển sang.",
+      "startFromEditsTooltip": "Ảnh chưa chỉnh trong RapidRAW sẽ bắt đầu từ chỉnh sửa của Lightroom, gồm cả cắt, cân thẳng và mask. Xoá vết, sửa lỗi ống kính và hồ sơ máy ảnh không được chuyển sang.",
       "warnings_other": "{{count}} cảnh báo",
       "import": "Nhập",
       "cancel": "Huỷ",
@@ -2651,29 +2647,6 @@
           "description": "Ẩn mọi nút AI. Các chỉnh sửa AI đã có vẫn hiển thị.",
           "title": "Không dùng AI"
         },
-        "cloud": {
-          "description": "Chạy chỉnh sửa tạo sinh trên máy chủ RapidRAW, cần thuê bao. Kết quả như tự chạy máy chủ mà không phải cài đặt hay cần card đồ hoạ mạnh. Cũng là cách ủng hộ dự án.",
-          "signedIn": {
-            "active": "Gói đám mây đang hoạt động",
-            "inactive": "Chưa có gói đang hoạt động",
-            "logout": "Đăng xuất",
-            "manage": "Quản lý",
-            "usage": "Đã dùng trong tháng",
-            "usageStats": "{{requests}} / {{limit}} lượt"
-          },
-          "signedOut": {
-            "noAccount": "Chưa có tài khoản?",
-            "signup": "Đăng ký trên trang web",
-            "upgradeBtn": "Nâng cấp trên trang web",
-            "upgradeDesc": "Để dùng tính năng AI đám mây, bạn cần gói đám mây."
-          },
-          "statuses": {
-            "connecting": "Đang kết nối…",
-            "retry": "Thử kết nối lại",
-            "unsupported": "Hiện chỉ đăng nhập đám mây được trên máy tính."
-          },
-          "title": "Dịch vụ đám mây"
-        },
         "connector": {
           "address": "Địa chỉ AI Connector",
           "addressDesc": "Địa chỉ và cổng của AI Connector đang chạy.",
@@ -2694,7 +2667,6 @@
         "providers": {
           "aiConnector": "AI Connector",
           "aiFree": "Không dùng AI",
-          "cloud": "Đám mây",
           "cpu": "Có sẵn"
         },
         "title": "AI tạo sinh"
@@ -2909,6 +2881,7 @@
         "negpy": "Nguồn cảm hứng cho cách chuyển âm bản.",
         "nind": "Cung cấp mô hình AI cho tính năng giảm nhiễu bằng AI của RapidRAW.",
         "parakeet": "Mô hình nhận dạng giọng nói giúp tự tạo phụ đề video (CC BY 4.0, bản ONNX do istupakov chuyển đổi).",
+        "rapidraw": "Trình chỉnh sửa mà Fobos được xây dựng trên đó, của Timon Käch và những người đóng góp. Giấy phép AGPL-3.0.",
         "rawler": "Thư viện Rust xuất sắc, nền tảng xử lý tệp RAW của dự án này.",
         "sam2": "Mô hình nền dùng cho việc nhận chủ thể bằng AI.",
         "span": "Mô hình AI gốc của RapidRes, tính năng phóng to 2x bằng AI của RapidRAW, được RapidRAW tinh chỉnh trên quy trình RAW riêng (của Philip Hofmann, CC BY 4.0).",

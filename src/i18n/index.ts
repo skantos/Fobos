@@ -33,8 +33,19 @@ const osPlatform = (() => {
   }
 })();
 
+const UPSTREAM_NAMES = /\.settings\.(thanks|processing\.ai)\.|\.(rapidRawPreset|basedOn)$/;
+
+const brand = <T>(node: T, path = ''): T => {
+  if (typeof node === 'string') {
+    return (node.includes('RapidRAW') && !UPSTREAM_NAMES.test(path) ? node.replaceAll('RapidRAW', 'Fobos') : node) as T;
+  }
+  return Object.fromEntries(
+    Object.entries(node as object).map(([key, child]) => [key, brand(child, `${path}.${key}`)]),
+  ) as T;
+};
+
 i18n.use(initReactI18next).init({
-  resources: {
+  resources: brand({
     en: { translation: en },
     de: { translation: de },
     'zh-CN': { translation: zhCN },
@@ -56,7 +67,7 @@ i18n.use(initReactI18next).init({
     vi: { translation: vi },
     'ar-EG': { translation: arEG },
     tr: { translation: tr },
-  },
+  }),
   lng: 'en',
   fallbackLng: 'en',
   returnEmptyString: false,
