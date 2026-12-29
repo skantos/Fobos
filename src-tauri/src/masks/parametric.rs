@@ -26,6 +26,8 @@ struct ParametricMaskParameters {
     orientation_steps: u8,
     #[serde(default)]
     reference: Option<[f32; 3]>,
+    #[serde(default)]
+    span: Option<[f32; 2]>,
 }
 
 fn default_tolerance() -> f32 {
@@ -45,6 +47,7 @@ impl Default for ParametricMaskParameters {
             flip_vertical: false,
             orientation_steps: 0,
             reference: None,
+            span: None,
         }
     }
 }
@@ -220,8 +223,13 @@ pub fn generate_luminance_bitmap(
     let scale = scale / warped.units();
     let (full_w, full_h) = warped.dimensions();
 
-    let ref_pixel = reference_pixel(&params, warped)?;
-    let ref_luma = 0.299 * ref_pixel[0] + 0.587 * ref_pixel[1] + 0.114 * ref_pixel[2];
+    let [low, high] = match params.span {
+        Some(span) => span.map(|luma| luma * 255.0),
+        None => {
+            let [r, g, b] = reference_pixel(&params, warped)?;
+            [0.299 * r + 0.587 * g + 0.114 * b; 2]
+        }
+    };
 
     let mut mask = GrayImage::new(width, height);
 
@@ -286,7 +294,7 @@ pub fn generate_luminance_bitmap(
                     let pixel = warped.rgb8(x_src, y_src);
                     let luma =
                         0.299 * pixel[0] as f32 + 0.587 * pixel[1] as f32 + 0.114 * pixel[2] as f32;
-                    let dist = (luma - ref_luma).abs();
+                    let dist = (low - luma).max(luma - high).max(0.0);
 
                     if dist <= tolerance_val {
                         let intensity = 1.0 - (dist / tolerance_val);

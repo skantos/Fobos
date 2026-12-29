@@ -51,7 +51,7 @@ use crate::masks::generation::{
     MaskContent, MaskDefinition, build_warped_image_for_masks, generate_mask_bitmap,
 };
 use crate::metadata::exif_processing;
-use crate::render::adjustment_utils::hydrate_adjustments;
+use crate::render::adjustment_utils::{hydrate_adjustments, with_defaults};
 use crate::render::gpu::context::{GpuContext, get_or_init_gpu_context};
 use crate::render::gpu::output::process_and_get_dynamic_image_with_precision;
 use crate::render::gpu::processor::{RenderOutputPrecision, RenderRequest};
@@ -440,7 +440,9 @@ pub(crate) async fn export_images_impl(
                     ExportAdjustmentsMode::UseSidecars { active_path, .. } => {
                         Some(&image_path_str) == active_path.as_ref()
                     }
-                    ExportAdjustmentsMode::GlobalOverride(_) => false,
+                    ExportAdjustmentsMode::GlobalOverride(_) | ExportAdjustmentsMode::OnTop(_) => {
+                        false
+                    }
                 };
 
                 let new_stem = export_file_stem(
@@ -588,8 +590,17 @@ pub(crate) async fn export_images_impl(
                             None => develop_defaults::resolve(&sidecar.adjustments, &source_path)
                                 .into_owned(),
                         },
-                        ExportAdjustmentsMode::GlobalOverride(adj) => {
-                            let mut adj = adj.clone();
+                        ExportAdjustmentsMode::GlobalOverride(patch)
+                        | ExportAdjustmentsMode::OnTop(patch) => {
+                            let mut adj = patch.clone();
+                            if matches!(adjustments_mode, ExportAdjustmentsMode::OnTop(_)) {
+                                adj = with_defaults(&sidecar.adjustments, &source_path);
+                                if let (Some(fields), Some(patch)) =
+                                    (adj.as_object_mut(), patch.as_object())
+                                {
+                                    fields.extend(patch.clone());
+                                }
+                            }
                             crate::ai::jobs::resolve_detached(
                                 &app_handle_clone,
                                 &image_path_str,
@@ -1147,27 +1158,32 @@ pub async fn run_headless_export(
         export_original: session.export_original,
     };
 
-    let mut custom_adjustments = None;
+    let mut mode = ExportAdjustmentsMode::UseSidecars {
+        active_path: None,
+        active_adjustments: None,
+    };
     if let Some(adj_path) = &session.adjustments_override {
-        let content = std::fs::read_to_string(adj_path)
-            .map_err(|e| format!("Failed to read adjustments file: {}", e))?;
-        let json: serde_json::Value = serde_json::from_str(&content)
-            .map_err(|e| format!("Failed to parse adjustments JSON: {}", e))?;
-        custom_adjustments = Some(json);
+        let extension = std::path::Path::new(adj_path)
+            .extension()
+            .map(|extension| extension.to_string_lossy().to_lowercase());
+        mode = match extension.as_deref() {
+            Some("xmp" | "lrtemplate" | "rrpreset") => ExportAdjustmentsMode::OnTop(
+                crate::library::presets::adjustments_from_file(adj_path)?,
+            ),
+            _ => {
+                let content = std::fs::read_to_string(adj_path)
+                    .map_err(|e| format!("Failed to read adjustments file: {}", e))?;
+                ExportAdjustmentsMode::GlobalOverride(
+                    serde_json::from_str(&content)
+                        .map_err(|e| format!("Failed to parse adjustments JSON: {}", e))?,
+                )
+            }
+        };
         cli_println!(
             "Loaded custom adjustments to override sidecars from: {}",
             adj_path
         );
     }
-
-    let mode = if let Some(adj) = custom_adjustments {
-        ExportAdjustmentsMode::GlobalOverride(adj)
-    } else {
-        ExportAdjustmentsMode::UseSidecars {
-            active_path: None,
-            active_adjustments: None,
-        }
-    };
 
     let total = paths.len();
     let skipped = export_images_and_wait(

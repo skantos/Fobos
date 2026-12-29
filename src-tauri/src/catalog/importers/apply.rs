@@ -8,6 +8,7 @@ use crate::catalog::keywords::{self, KeywordFlags, Moves, StoredKeyword, path_ke
 use crate::catalog::lrbridge::{self, LightroomState, PhotoValues};
 use crate::library::albums::{self, AlbumItem, AlbumKind};
 use crate::library::file_ops::write_file_atomic;
+use crate::library::lightroom_masks;
 use crate::library::listing::virtual_path;
 use crate::library::preset_converter::convert_xmp_to_preset;
 use crate::library::sidecars::parse_virtual_path;
@@ -16,17 +17,17 @@ use crate::metadata::sidecar::{
     self, Gps, ImageFlag, ImageMetadata, Location, get_primary_sidecar_path,
     update_sidecar_recorded,
 };
-use crate::render::adjustment_utils::is_default_adjustments;
+use crate::render::adjustment_utils::{is_default_adjustments, with_defaults};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 
 const BASES_DIR: &str = "imports";
-const DEVELOP_TAG: &str = "absolute-white-balance";
+const DEVELOP_TAG: &str = "masks";
 static IMPORTING: Mutex<()> = Mutex::new(());
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -179,7 +180,7 @@ fn settle(value: f64) -> f64 {
 }
 
 fn adjustments_hash(adjustments: &Value) -> String {
-    crate::metadata::history::head(adjustments)
+    crate::metadata::history::head(&crate::ai::jobs::without_ai_results(adjustments))
 }
 
 impl Ctx {
@@ -352,20 +353,36 @@ fn apply_develop(
     source: &Path,
     metadata: &mut ImageMetadata,
 ) -> bool {
-    let Ok(preset) = convert_xmp_to_preset(text) else {
+    let Ok(converted) = convert_xmp_to_preset(text) else {
         return false;
     };
-    let Value::Object(mut fields) = preset.adjustments else {
+    let Value::Object(mut fields) = converted.preset.adjustments else {
         return false;
     };
+    if !converted.incomplete_masks.is_empty() {
+        log::warn!(
+            "Masks not fully converted for {}: {}",
+            source.display(),
+            converted.incomplete_masks.join(", ")
+        );
+    }
     fields.extend(super::lightroom::develop_white_balance(text));
     let settings = crate::catalog::index::current_settings();
-    if let Some((size, exif)) = crate::decode::image_loader::still_frame(source, &settings)
-        && let Some(geometry) =
-            super::lightroom::develop_geometry(text, image.orientation.as_deref(), exif, size)
+    let shown = image.orientation.as_deref();
+    let frame = crate::decode::image_loader::still_frame(source, &settings);
+    let exif = frame
+        .map(|(_, exif)| exif)
+        .or_else(|| super::lightroom::exif_orientation(shown?));
+    lightroom_masks::from_sensor(
+        fields.entry("masks").or_insert_with(|| json!([])),
+        exif.unwrap_or(1),
+    );
+    if let Some((size, exif)) = frame
+        && let Some(geometry) = super::lightroom::develop_geometry(text, shown, exif, size)
     {
         fields.extend(geometry);
     }
+    metadata.adjustments = with_defaults(&metadata.adjustments, source);
     match &mut metadata.adjustments {
         Value::Object(existing) => existing.extend(fields),
         other => *other = Value::Object(fields),

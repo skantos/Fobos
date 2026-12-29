@@ -784,22 +784,17 @@ export const pickCropGeometry = (adjustments: Adjustments): CropGeometry =>
 export const isSameCropGeometry = (a: CropGeometry, b: CropGeometry) =>
   CROP_GEOMETRY_KEYS.every((key) => JSON.stringify(a[key]) === JSON.stringify(b[key]));
 
-export const normalizeLoadedAdjustments = (loadedAdjustments: Adjustments): any => {
-  if (!loadedAdjustments) {
-    return INITIAL_ADJUSTMENTS;
-  }
+const normalizeSubMasks = (subMasks: any[]) =>
+  (subMasks || []).map((subMask: Partial<SubMask>) => ({
+    visible: true,
+    mode: SubMaskMode.Additive,
+    invert: false,
+    opacity: 100,
+    ...subMask,
+  })) as Array<SubMask>;
 
-  const normalizeSubMasks = (subMasks: any[]) => {
-    return (subMasks || []).map((subMask: Partial<SubMask>) => ({
-      visible: true,
-      mode: SubMaskMode.Additive,
-      invert: false,
-      opacity: 100,
-      ...subMask,
-    }));
-  };
-
-  const normalizedMasks = (loadedAdjustments.masks || []).map((maskContainer: MaskContainer) => {
+export const normalizeMasks = (masks: Array<MaskContainer> | undefined): Array<MaskContainer> =>
+  (masks || []).map((maskContainer: MaskContainer) => {
     const containerAdjustments = maskContainer.adjustments || {};
     const normalizedSubMasks = normalizeSubMasks(maskContainer.subMasks);
 
@@ -831,6 +826,11 @@ export const normalizeLoadedAdjustments = (loadedAdjustments: Adjustments): any 
       subMasks: normalizedSubMasks,
     };
   });
+
+export const normalizeLoadedAdjustments = (loadedAdjustments: Adjustments): any => {
+  if (!loadedAdjustments) {
+    return INITIAL_ADJUSTMENTS;
+  }
 
   const normalizedAiPatches = (loadedAdjustments.aiPatches || []).map((patch: any) => {
     const subMasks = normalizeSubMasks(patch.subMasks);
@@ -932,7 +932,7 @@ export const normalizeLoadedAdjustments = (loadedAdjustments: Adjustments): any 
       ? deepCloneParametric(loadedAdjustments.parametricCurve)
       : getDefaultParametricCurve(),
     curveMode: loadedAdjustments.curveMode || INITIAL_ADJUSTMENTS.curveMode,
-    masks: normalizedMasks,
+    masks: normalizeMasks(loadedAdjustments.masks),
     aiPatches: normalizedAiPatches,
     activeTools: getActiveTools(loadedAdjustments),
     sectionVisibility: undefined,

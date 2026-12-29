@@ -25,9 +25,15 @@ export interface PresetImportFailure {
   error: string;
 }
 
+export interface IncompletePreset {
+  fileName: string;
+  masks: Array<string>;
+}
+
 export interface PresetImportResult {
   presets: Array<UserPreset>;
   failures: Array<PresetImportFailure>;
+  incomplete: Array<IncompletePreset>;
 }
 
 function arrayMove(array: any, from: any, to: any) {

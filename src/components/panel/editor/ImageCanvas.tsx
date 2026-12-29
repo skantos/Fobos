@@ -2745,6 +2745,7 @@ const ImageCanvas = memo(
           newParams.orientationSteps = adjustments.orientationSteps || 0;
           newParams.anchor = geometryAnchor(adjustments);
           delete newParams.isInitialDraw;
+          delete newParams.span;
 
           const activeId = isMasking ? activeMaskId : activeAiSubMaskId;
           const pick = ++maskPickRef.current;

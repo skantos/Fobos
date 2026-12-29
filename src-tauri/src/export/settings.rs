@@ -202,6 +202,7 @@ pub(crate) enum ExportAdjustmentsMode {
         active_adjustments: Option<Value>,
     },
     GlobalOverride(Value),
+    OnTop(Value),
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]

@@ -7,6 +7,7 @@ use std::ops::Range;
 pub const RDF: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 const XML: &str = "http://www.w3.org/XML/1998/namespace";
 const XMLNS: &str = "http://www.w3.org/2000/xmlns/";
+const MAX_DEPTH: usize = 64;
 
 #[derive(Clone, Copy)]
 pub struct Ns {
@@ -90,6 +91,60 @@ pub struct Item {
 pub struct RdfName {
     pub prefix: String,
     pub decl: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Node {
+    Text(String),
+    List(Vec<Node>),
+    Struct(Vec<(String, Node)>),
+}
+
+impl Node {
+    pub fn get(&self, key: &str) -> Option<&Node> {
+        match self {
+            Node::Struct(fields) => fields
+                .iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, node)| node),
+            _ => None,
+        }
+    }
+
+    pub fn text(&self) -> Option<&str> {
+        match self {
+            Node::Text(text) => Some(text),
+            _ => None,
+        }
+    }
+
+    pub fn items(&self) -> &[Node] {
+        match self {
+            Node::List(items) => items,
+            _ => &[],
+        }
+    }
+
+    pub fn list(&self, key: &str) -> &[Node] {
+        self.get(key).map_or(&[], Node::items)
+    }
+
+    pub fn number(&self, key: &str) -> Option<f64> {
+        let text = self.get(key)?.text()?.trim();
+        text.strip_prefix('+')
+            .unwrap_or(text)
+            .parse()
+            .ok()
+            .filter(|value: &f64| value.is_finite())
+    }
+
+    pub fn flag(&self, key: &str) -> Option<bool> {
+        match self.get(key)?.text()?.to_ascii_lowercase().as_str() {
+            "true" | "1" => Some(true),
+            "false" | "0" => Some(false),
+            _ => None,
+        }
+    }
 }
 
 pub struct Layout<'a> {
@@ -314,6 +369,9 @@ pub fn parse(src: &str) -> Option<Doc<'_>> {
                 }
                 elements.push(element);
                 if !empty {
+                    if stack.len() == MAX_DEPTH {
+                        return None;
+                    }
                     stack.push((idx, String::new()));
                 }
             }
@@ -398,6 +456,50 @@ impl Doc<'_> {
                 }
             }
         })
+    }
+
+    pub fn tree(&self, ns: &str) -> Node {
+        Node::Struct(
+            self.descriptions
+                .iter()
+                .flat_map(|&desc| self.fields(desc, ns))
+                .collect(),
+        )
+    }
+
+    fn fields(&self, idx: usize, ns: &str) -> Vec<(String, Node)> {
+        let element = &self.elements[idx];
+        let attrs = element
+            .attrs
+            .iter()
+            .filter(|attr| attr.ns == ns)
+            .map(|attr| (attr.local.clone(), Node::Text(attr.value.clone())));
+        let children = element
+            .children
+            .iter()
+            .map(|&child| (child, &self.elements[child]))
+            .filter(|(_, child)| child.ns == ns)
+            .map(|(idx, child)| (child.local.clone(), self.node(idx, ns)));
+        attrs.chain(children).collect()
+    }
+
+    fn node(&self, idx: usize, ns: &str) -> Node {
+        if let Some(container) = self.container(idx) {
+            let items = self.list_items(container);
+            return Node::List(items.into_iter().map(|item| self.node(item, ns)).collect());
+        }
+        let element = &self.elements[idx];
+        let description = element
+            .children
+            .iter()
+            .copied()
+            .find(|&child| self.elements[child].is(RDF, "Description"));
+        let fields = self.fields(description.unwrap_or(idx), ns);
+        if fields.is_empty() {
+            Node::Text(element.text.trim().to_string())
+        } else {
+            Node::Struct(fields)
+        }
     }
 
     fn value_child(&self, idx: usize) -> Option<usize> {

@@ -4,7 +4,7 @@ pub mod darktable;
 pub mod digikam;
 pub mod lightroom;
 pub mod linked;
-mod lua;
+pub mod lua;
 mod smart;
 
 use crate::metadata::xmp::label_colour;
@@ -399,7 +399,7 @@ impl ImportSource {
         }
         if count > 0 {
             self.warnings.push(format!(
-                "{} photos have colour labels RapidRAW has no colour for ({}); they were imported without a label",
+                "{} photos have colour labels Fobos has no colour for ({}); they were imported without a label",
                 count,
                 unknown.join(", ")
             ));

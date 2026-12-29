@@ -6,6 +6,7 @@ use serde_json::{Map, Value, json};
 use crate::adjustments::lens_correction::{LENS_NO_ZOOM_OUT_KEY, corrects_distortion};
 use crate::ai::jobs::SUBJECT_BOX_KEYS;
 use crate::app::state::{AppState, LoadedImage};
+use crate::library::lightroom_masks;
 use crate::render::geometry::{
     GeometryParams, WarpModel, get_geometry_params_from_json, is_geometry_identity,
 };
@@ -514,9 +515,10 @@ impl<'a> Resolver<'a> {
 
     fn stale(&self, sub_mask: &Value) -> bool {
         let kind = sub_mask["type"].as_str().unwrap_or_default();
-        sub_mask["parameters"]
-            .as_object()
-            .is_some_and(|params| authoring(kind, params, &self.own) != self.target)
+        sub_mask["parameters"].as_object().is_some_and(|params| {
+            lightroom_masks::is_unplaced(params)
+                || authoring(kind, params, &self.own) != self.target
+        })
     }
 
     fn resolve(&mut self, sub_mask: &mut Value) -> bool {
@@ -531,6 +533,7 @@ impl<'a> Resolver<'a> {
             return false;
         };
         let from = self.geometry(&authoring(&kind, params, &self.own));
+        lightroom_masks::place(&kind, params, from.size);
         let target = self.target.clone();
         let to = self.geometry(&target);
         let map = Reanchor {

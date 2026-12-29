@@ -9,6 +9,7 @@ import {
   TimelineItem,
   VideoProject,
 } from '../types/video';
+import { SubMask } from '../types/masks';
 import { Adjustments, INITIAL_ADJUSTMENTS, MaskContainer, copyableAdjustments, pastePatch } from '../utils/adjustments';
 import { stripAiMaskResults } from '../utils/maskUtils';
 import {
@@ -482,8 +483,10 @@ interface LookSource {
 
 let copiedSource: LookSource | null = null;
 
+const needsPhoto = ({ parameters }: SubMask) => !!parameters?.lightroom || !!parameters?.span;
+
 const unboundMasks = (masks: Array<MaskContainer>, tracked: boolean) =>
-  stripAiMaskResults(masks).map((container) => ({
+  stripAiMaskResults(masks.filter((container) => !container.subMasks.some(needsPhoto))).map((container) => ({
     ...container,
     ...(!tracked && (container as TrackedContainer).track ? { track: null } : {}),
     subMasks: container.subMasks.map(unfollowSubMask),

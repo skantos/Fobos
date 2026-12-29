@@ -9,7 +9,7 @@ import { LibraryViewMode } from '../types/settings';
 import { ImageDefaults, WaveformData } from '../types/editor';
 import { Adjustments, MaskContainer } from '../utils/adjustments';
 import { AiJobsStatus, JobKind, JobStatus, JobUpdate, OpenedFiles, useProcessStore } from '../store/useProcessStore';
-import { useEditorStore } from '../store/useEditorStore';
+import { aiResultBases, useEditorStore } from '../store/useEditorStore';
 import { useUIStore } from '../store/useUIStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { isLibraryViewId } from '../store/useNavigatorStore';
@@ -664,8 +664,8 @@ export function useTauriListeners({
 
           noResults.forEach((noResult) => toast.error(`AI Mask: ${noResult}`));
           Object.keys(subMasks).forEach((id) => patchesSentToBackend.delete(id));
-          setEditor((state) => ({
-            adjustments: {
+          setEditor((state) => {
+            const adjustments = {
               ...state.adjustments,
               ...maps,
               masks: state.adjustments.masks?.map((container: MaskContainer) => ({
@@ -676,8 +676,10 @@ export function useTauriListeners({
                     : subMask,
                 ),
               })),
-            },
-          }));
+            };
+            aiResultBases.set(adjustments, state.adjustments);
+            return { adjustments };
+          });
         },
       ),
       listen('viewer-closed', () => {

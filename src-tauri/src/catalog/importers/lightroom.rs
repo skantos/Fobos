@@ -6,6 +6,7 @@ use super::{
     open_copies, query_rows, sibling_with_suffix, table_columns, value_f64, value_i64, value_text,
 };
 use crate::decode::white_balance::WhiteBalance;
+use crate::library::lightroom_masks::CORRECTIONS;
 use chrono::{Local, NaiveDateTime};
 use flate2::read::ZlibDecoder;
 use regex::regex;
@@ -142,13 +143,46 @@ fn escape_attr(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
+fn is_field(key: &str) -> bool {
+    !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+fn rdf_value(value: &Lua) -> Option<String> {
+    Some(match value {
+        Lua::Nil => return None,
+        Lua::Bool(flag) => flag.to_string(),
+        Lua::Num(number) => format_number(*number),
+        Lua::Str(text) => escape_attr(text),
+        Lua::Table(table) if table.fields.is_empty() => {
+            let items: String = table
+                .items
+                .iter()
+                .filter_map(rdf_value)
+                .map(|item| format!("<rdf:li>{item}</rdf:li>"))
+                .collect();
+            format!("<rdf:Seq>{items}</rdf:Seq>")
+        }
+        Lua::Table(table) => {
+            let fields: String = table
+                .fields
+                .iter()
+                .filter(|(key, _)| is_field(key))
+                .filter_map(|(key, value)| {
+                    Some(format!("<crs:{key}>{}</crs:{key}>", rdf_value(value)?))
+                })
+                .collect();
+            format!("<rdf:Description>{fields}</rdf:Description>")
+        }
+    })
+}
+
 pub(crate) fn develop_xmp(text: &str) -> Option<String> {
     let parsed = lua::parse(text).ok()?;
     let table = parsed.as_table()?;
     let mut attrs = String::new();
     let mut sequences = String::new();
     for (key, value) in &table.fields {
-        if key.is_empty() || !key.chars().all(|c| c.is_ascii_alphanumeric()) {
+        if !is_field(key) {
             continue;
         }
         match value {
@@ -179,6 +213,11 @@ pub(crate) fn develop_xmp(text: &str) -> Option<String> {
                 }
                 sequences.push_str(&format!("\n    </rdf:Seq>\n   </crs:{}>", key));
             }
+            Lua::Table(_) if CORRECTIONS.contains(&key.as_str()) => {
+                if let Some(corrections) = rdf_value(value) {
+                    sequences.push_str(&format!("\n   <crs:{key}>{corrections}</crs:{key}>"));
+                }
+            }
             _ => {}
         }
     }
@@ -191,9 +230,9 @@ pub(crate) fn develop_xmp(text: &str) -> Option<String> {
     ))
 }
 
-type Orientation = [i8; 4];
+pub type Orientation = [i8; 4];
 
-const ORIENTATIONS: [Orientation; 8] = [
+pub const ORIENTATIONS: [Orientation; 8] = [
     [1, 0, 0, 1],
     [-1, 0, 0, 1],
     [-1, 0, 0, -1],
@@ -206,7 +245,7 @@ const ORIENTATIONS: [Orientation; 8] = [
 const TURN: Orientation = ORIENTATIONS[5];
 const MIRROR: Orientation = ORIENTATIONS[1];
 
-fn orient(m: Orientation, (x, y): (f64, f64)) -> (f64, f64) {
+pub fn orient(m: Orientation, (x, y): (f64, f64)) -> (f64, f64) {
     (
         f64::from(m[0]) * x + f64::from(m[1]) * y,
         f64::from(m[2]) * x + f64::from(m[3]) * y,
@@ -220,6 +259,12 @@ fn then(first: Orientation, second: Orientation) -> Orientation {
         second[2] * first[0] + second[3] * first[2],
         second[2] * first[1] + second[3] * first[3],
     ]
+}
+
+pub(crate) fn exif_orientation(code: &str) -> Option<u16> {
+    let shown = lightroom_orientation(code)?;
+    let index = ORIENTATIONS.iter().position(|known| *known == shown)?;
+    Some(index as u16 + 1)
 }
 
 fn lightroom_orientation(code: &str) -> Option<Orientation> {

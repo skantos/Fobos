@@ -1,11 +1,31 @@
-use regex::Regex;
-use regex::regex;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
 use uuid::Uuid;
 
+use crate::catalog::importers::lua::{self, Lua, format_number};
 use crate::decode::white_balance::{MIRED_PER_RELATIVE_UNIT, TINT_PER_RELATIVE_UNIT};
+use crate::library::lightroom_masks::{self, EXPOSURE_PER_STOP, curve_points};
 use crate::library::presets::Preset;
+use crate::metadata::xmp::rdf::{self, Node};
+
+const CRS: &str = "http://ns.adobe.com/camera-raw-settings/1.0/";
+const MAX_CURVE_POINTS: usize = 16;
+const PARAMETRIC: [(&str, &str, f64); 7] = [
+    ("ParametricShadows", "shadows", 0.0),
+    ("ParametricDarks", "darks", 0.0),
+    ("ParametricLights", "lights", 0.0),
+    ("ParametricHighlights", "highlights", 0.0),
+    ("ParametricShadowSplit", "split1", 25.0),
+    ("ParametricMidtoneSplit", "split2", 50.0),
+    ("ParametricHighlightSplit", "split3", 75.0),
+];
+
+type CurvePoints = Vec<(f64, f64)>;
+
+pub struct Converted {
+    pub preset: Preset,
+    pub incomplete_masks: Vec<String>,
+}
 
 #[derive(Copy, Clone, Debug)]
 enum Num {
@@ -36,77 +56,243 @@ fn get_attr_as_f64(attrs: &HashMap<String, String>, key: &str) -> Option<f64> {
         .and_then(|s| s.trim_start_matches('+').parse::<f64>().ok())
 }
 
-fn extract_xmp_name(xmp_content: &str) -> Option<String> {
-    regex!(r#"(?s)<crs:Name>.*?<rdf:Alt>.*?<rdf:li[^>]*>([^<]+)</rdf:li>.*?</crs:Name>"#)
-        .captures(xmp_content)
-        .and_then(|c| c.get(1).map(|m| m.as_str().trim().to_string()))
+fn preset_name(settings: &Node) -> Option<String> {
+    let name = settings.get("Name")?;
+    name.text()
+        .or_else(|| name.items().first()?.text())
+        .filter(|name| !name.is_empty())
+        .map(str::to_string)
 }
 
-fn extract_tone_curve_points(xmp_str: &str, curve_name: &str) -> Option<Vec<Value>> {
-    let pattern = format!(
-        r"(?s)<crs:{}>\s*<rdf:Seq>(.*?)</rdf:Seq>\s*</crs:{}>",
-        curve_name, curve_name
-    );
-    let re = Regex::new(&pattern).ok()?;
-    let captures = re.captures(xmp_str)?;
-    let seq_content = captures.get(1)?.as_str();
+fn identity_curve() -> CurvePoints {
+    vec![(0.0, 0.0), (255.0, 255.0)]
+}
 
-    let point_re = regex!(r"<rdf:li>(\d+),\s*(\d+)</rdf:li>");
-    let mut points = Vec::new();
+fn tone_curve(settings: &Node, curve_name: &str) -> CurvePoints {
+    let mut points = settings
+        .get(curve_name)
+        .map(curve_points)
+        .filter(|points| points.len() >= 2)
+        .unwrap_or_else(identity_curve);
+    if curve_name == "ToneCurvePV2012" {
+        const SHADOW_RANGE_END: f64 = 64.0;
+        const SHADOW_DAMPEN_START: f64 = 0.8;
+        const SHADOW_DAMPEN_END: f64 = 1.0;
 
-    for point_cap in point_re.captures_iter(seq_content) {
-        let x: u32 = point_cap.get(1)?.as_str().parse().ok()?;
-        let y: u32 = point_cap.get(2)?.as_str().parse().ok()?;
-
-        let mut final_y = y;
-        if curve_name == "ToneCurvePV2012" {
-            const SHADOW_RANGE_END: f64 = 64.0;
-            const SHADOW_DAMPEN_START: f64 = 0.8;
-            const SHADOW_DAMPEN_END: f64 = 1.0;
-
-            let x_f64 = x as f64;
-            let y_f64 = y as f64;
-
-            if y_f64 > x_f64 && x_f64 < SHADOW_RANGE_END {
-                let lift_amount = y_f64 - x_f64;
-                let progress = x_f64 / SHADOW_RANGE_END;
+        for (x, y) in &mut points {
+            if *y > *x && *x < SHADOW_RANGE_END {
+                let progress = *x / SHADOW_RANGE_END;
                 let dampening_factor =
                     SHADOW_DAMPEN_START + (SHADOW_DAMPEN_END - SHADOW_DAMPEN_START) * progress;
-
-                let new_y = x_f64 + (lift_amount * dampening_factor);
-                final_y = new_y.round().clamp(0.0, 255.0) as u32;
+                *y = (*x + (*y - *x) * dampening_factor)
+                    .round()
+                    .clamp(0.0, 255.0);
             }
         }
-
-        let mut point = Map::new();
-        point.insert("x".to_string(), Value::Number(x.into()));
-        point.insert("y".to_string(), Value::Number(final_y.into()));
-        points.push(Value::Object(point));
     }
+    points
+}
 
-    if points.is_empty() {
-        None
-    } else {
-        Some(points)
+fn parametric_curve(settings: &Node) -> Option<(Value, CurvePoints)> {
+    let values = PARAMETRIC.map(|(field, _, default)| settings.number(field).unwrap_or(default));
+    if values[..4].iter().all(|value| *value == 0.0) {
+        return None;
+    }
+    let sliders = parametric_sliders(&values);
+    let [shadows, darks, lights, highlights, split1, split2, split3] = values;
+    let [s1, s2, s3] = [split1, split2, split3].map(|split| split / 100.0);
+    let (low, high) = (s1 / 2.0, (s3 + 1.0) / 2.0);
+    let bend = |slider: f64, x: f64| {
+        let headroom = if slider >= 0.0 { 1.0 - x } else { x };
+        (slider / 100.0 * 1.2).tanh() * 0.35 * headroom.sqrt()
+    };
+    let points = [
+        (0.0, 0.0),
+        (low, low + bend(shadows, low)),
+        (s1, s1 + (bend(shadows, s1) + bend(darks, s1)) / 2.0),
+        (s2, s2 + (bend(darks, s2) + bend(lights, s2)) / 2.0),
+        (s3, s3 + (bend(lights, s3) + bend(highlights, s3)) / 2.0),
+        (high, high + bend(highlights, high)),
+        (1.0, 1.0),
+    ];
+    let points = points
+        .into_iter()
+        .map(|(x, y): (f64, f64)| (x * 255.0, y.clamp(0.0, 1.0) * 255.0))
+        .collect();
+    Some((sliders, points))
+}
+
+fn parametric_sliders(values: &[f64; 7]) -> Value {
+    let sliders: Map<String, Value> = PARAMETRIC
+        .iter()
+        .zip(values)
+        .map(|((_, key, _), value)| (key.to_string(), json!(value)))
+        .chain([
+            ("whiteLevel".to_string(), json!(0)),
+            ("blackLevel".to_string(), json!(0)),
+        ])
+        .collect();
+    Value::Object(sliders)
+}
+
+fn curve_at(points: &[(f64, f64)], x: f64) -> f64 {
+    let last = points.len() - 1;
+    if x <= points[0].0 {
+        return points[0].1;
+    }
+    if x >= points[last].0 {
+        return points[last].1;
+    }
+    let at = points.partition_point(|point| point.0 < x) - 1;
+    let slope =
+        |i: usize| (points[i + 1].1 - points[i].1) / (points[i + 1].0 - points[i].0).max(0.001);
+    let tangent = |i: usize| {
+        if i == 0 {
+            slope(0)
+        } else if i == last {
+            slope(last - 1)
+        } else if slope(i - 1) * slope(i) <= 0.0 {
+            0.0
+        } else {
+            (slope(i - 1) + slope(i)) / 2.0
+        }
+    };
+    let (mut start, mut end) = (tangent(at), tangent(at + 1));
+    let steepness = (start / slope(at)).hypot(end / slope(at));
+    if steepness > 3.0 {
+        start *= 3.0 / steepness;
+        end *= 3.0 / steepness;
+    }
+    let ((x0, y0), (x1, y1)) = (points[at], points[at + 1]);
+    let width = x1 - x0;
+    let t = (x - x0) / width;
+    let (t2, t3) = (t * t, t * t * t);
+    (2.0 * t3 - 3.0 * t2 + 1.0) * y0
+        + (t3 - 2.0 * t2 + t) * width * start
+        + (3.0 * t2 - 2.0 * t3) * y1
+        + (t3 - t2) * width * end
+}
+
+fn chained(first: &[(f64, f64)], second: &[(f64, f64)]) -> CurvePoints {
+    let mut stops: Vec<f64> = first.iter().chain(second).map(|point| point.0).collect();
+    stops.sort_by(f64::total_cmp);
+    stops.dedup_by(|a, b| (*a - *b).abs() < 1.0);
+    if stops.len() > MAX_CURVE_POINTS {
+        let step = 255.0 / (MAX_CURVE_POINTS - 1) as f64;
+        stops = (0..MAX_CURVE_POINTS).map(|i| i as f64 * step).collect();
+    }
+    stops
+        .into_iter()
+        .map(|x| (x, curve_at(second, curve_at(first, x)).clamp(0.0, 255.0)))
+        .collect()
+}
+
+fn insert_curves(settings: &Node, adjustments: &mut Map<String, Value>) {
+    const CHANNELS: [(&str, &str); 4] = [
+        ("ToneCurvePV2012", "luma"),
+        ("ToneCurvePV2012Red", "red"),
+        ("ToneCurvePV2012Green", "green"),
+        ("ToneCurvePV2012Blue", "blue"),
+    ];
+    let parametric = parametric_curve(settings);
+    if parametric.is_none()
+        && CHANNELS
+            .iter()
+            .all(|(field, _)| settings.get(field).is_none())
+    {
+        return;
+    }
+    let mut curves = CHANNELS.map(|(field, _)| tone_curve(settings, field));
+    let has_points = curves.iter().any(|curve| *curve != identity_curve());
+    let mut mode = "point";
+    if let Some((sliders, bend)) = parametric {
+        if has_points {
+            curves[0] = chained(&bend, &curves[0]);
+        } else {
+            mode = "parametric";
+            curves[0] = bend;
+            let flat = parametric_sliders(&PARAMETRIC.map(|(_, _, default)| default));
+            adjustments.insert(
+                "parametricCurve".to_string(),
+                json!({ "luma": sliders, "red": flat, "green": flat, "blue": flat }),
+            );
+        }
+    }
+    let curves: Map<String, Value> = CHANNELS
+        .iter()
+        .zip(curves)
+        .map(|((_, channel), points)| {
+            let points = points.iter().map(|(x, y)| json!({ "x": x, "y": y }));
+            (channel.to_string(), points.collect())
+        })
+        .collect();
+    if mode == "point" {
+        adjustments.insert("pointCurves".to_string(), Value::Object(curves.clone()));
+    }
+    adjustments.insert("curves".to_string(), Value::Object(curves));
+    adjustments.insert("curveMode".to_string(), json!(mode));
+}
+
+fn lua_node(value: &Lua) -> Node {
+    match value {
+        Lua::Nil => Node::Text(String::new()),
+        Lua::Bool(flag) => Node::Text(flag.to_string()),
+        Lua::Num(number) => Node::Text(format_number(*number)),
+        Lua::Str(text) => Node::Text(text.clone()),
+        Lua::Table(table) if table.fields.is_empty() => {
+            Node::List(table.items.iter().map(lua_node).collect())
+        }
+        Lua::Table(table) => Node::Struct(
+            table
+                .fields
+                .iter()
+                .map(|(key, value)| (key.clone(), lua_node(value)))
+                .collect(),
+        ),
     }
 }
 
-pub fn convert_xmp_to_preset(xmp_content: &str) -> Result<Preset, String> {
-    let xmp_one_line = xmp_content.split('\n').collect::<Vec<_>>().join(" ");
+pub fn convert_template_to_preset(template: &str) -> Result<Converted, String> {
+    let template = lua_node(&lua::parse(template)?);
+    let settings = template
+        .get("value")
+        .and_then(|value| value.get("settings"))
+        .ok_or("The template has no develop settings")?;
+    let mut converted = convert_settings(settings)?;
+    if let Some(title) = template.get("title").and_then(Node::text) {
+        converted.preset.name = title
+            .strip_prefix("$$$/")
+            .and_then(|key| key.split_once('='))
+            .map_or(title, |(_, name)| name)
+            .to_string();
+    }
+    Ok(converted)
+}
 
-    let attr_re = regex!(r#"crs:([A-Za-z0-9]+)="([^"]*)""#);
-    let mut attrs: HashMap<String, String> = HashMap::new();
-    for cap in attr_re.captures_iter(&xmp_one_line) {
-        attrs.insert(cap[1].to_string(), cap[2].to_string());
+pub fn convert_xmp_to_preset(xmp_content: &str) -> Result<Converted, String> {
+    let settings = rdf::parse(xmp_content)
+        .ok_or("The file is not valid XMP")?
+        .tree(CRS);
+    convert_settings(&settings)
+}
+
+fn convert_settings(settings: &Node) -> Result<Converted, String> {
+    let Node::Struct(fields) = settings else {
+        return Err("The file has no Camera Raw settings".to_string());
+    };
+    let attrs: HashMap<String, String> = fields
+        .iter()
+        .filter_map(|(name, value)| Some((name.clone(), value.text()?.to_string())))
+        .collect();
+    if attrs.is_empty() {
+        return Err("The file has no Camera Raw settings".to_string());
     }
 
     let mut adjustments = Map::new();
     let mut hsl_map = Map::new();
     let mut color_grading_map = Map::new();
-    let mut curves_map = Map::new();
 
     let mappings = vec![
-        ("Exposure2012", "exposure"),
         ("Contrast2012", "contrast"),
         ("Highlights2012", "highlights"),
         ("Whites2012", "whites"),
@@ -149,6 +335,11 @@ pub fn convert_xmp_to_preset(xmp_content: &str) -> Result<Preset, String> {
                 adjustments.insert(rr_key.to_string(), json_val);
             }
         }
+    }
+
+    if let Some(exposure) = get_attr_as_f64(&attrs, "Exposure2012") {
+        let exposure = (exposure * EXPOSURE_PER_STOP).clamp(-5.0, 5.0);
+        adjustments.insert("exposure".to_string(), json!(exposure));
     }
 
     if let Some(shadows_val) = get_attr_as_f64(&attrs, "Shadows2012") {
@@ -355,30 +546,23 @@ pub fn convert_xmp_to_preset(xmp_content: &str) -> Result<Preset, String> {
         adjustments.insert("colorGrading".to_string(), Value::Object(color_grading_map));
     }
 
-    let curve_mappings = [
-        ("ToneCurvePV2012", "luma"),
-        ("ToneCurvePV2012Red", "red"),
-        ("ToneCurvePV2012Green", "green"),
-        ("ToneCurvePV2012Blue", "blue"),
-    ];
-    for (xmp_curve, rr_curve) in curve_mappings {
-        if let Some(points) = extract_tone_curve_points(xmp_content, xmp_curve) {
-            curves_map.insert(rr_curve.to_string(), Value::Array(points));
-        }
-    }
-    if !curves_map.is_empty() {
-        adjustments.insert("curves".to_string(), Value::Object(curves_map));
+    insert_curves(settings, &mut adjustments);
+
+    let masks = lightroom_masks::convert(settings);
+    let has_masks = !masks.containers.is_empty();
+    if has_masks {
+        adjustments.insert("masks".to_string(), Value::Array(masks.containers));
     }
 
-    let preset_name =
-        extract_xmp_name(xmp_content).unwrap_or_else(|| "Imported Preset".to_string());
-
-    Ok(Preset {
-        id: Uuid::new_v4().to_string(),
-        name: preset_name,
-        adjustments: Value::Object(adjustments),
-        include_masks: Some(false),
-        include_crop_transform: Some(false),
-        preset_type: Some("style".to_string()),
+    Ok(Converted {
+        preset: Preset {
+            id: Uuid::new_v4().to_string(),
+            name: preset_name(settings).unwrap_or_else(|| "Imported Preset".to_string()),
+            adjustments: Value::Object(adjustments),
+            include_masks: Some(has_masks),
+            include_crop_transform: Some(false),
+            preset_type: Some("style".to_string()),
+        },
+        incomplete_masks: masks.incomplete,
     })
 }

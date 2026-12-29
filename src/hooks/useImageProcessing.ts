@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useMemo } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import debounce from 'lodash.debounce';
 import throttle from 'lodash.throttle';
-import { useEditorStore } from '../store/useEditorStore';
+import { onlyAiResultsSince, useEditorStore } from '../store/useEditorStore';
 import { usableActivePanel, useUIStore } from '../store/useUIStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useLibraryStore } from '../store/useLibraryStore';
@@ -543,7 +543,7 @@ export function useImageProcessing(
 
         const prev = prevAdjustmentsRef.current;
 
-        if (!prev || prev.path !== selectedImage.path) {
+        if (!prev || prev.path !== selectedImage.path || onlyAiResultsSince(prev.adjustments, adjustments)) {
           prevAdjustmentsRef.current = { path: selectedImage.path, adjustments };
           return;
         }

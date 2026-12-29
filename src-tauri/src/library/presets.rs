@@ -27,7 +27,6 @@ use crate::render::uniforms::get_all_adjustments_from_json;
 use anyhow::Result;
 use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, GenericImageView, ImageBuffer, Luma, RgbImage};
-use regex::regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::borrow::Cow;
@@ -176,7 +175,7 @@ pub async fn fetch_community_presets() -> Result<Vec<CommunityPreset>, String> {
 
     let response = client
         .get(url)
-        .header("User-Agent", "RapidRAW-App")
+        .header("User-Agent", "Fobos")
         .send()
         .await
         .map_err(|e| format!("Failed to fetch manifest from GitHub: {}", e))?;
@@ -502,9 +501,17 @@ pub struct PresetImportFailure {
 
 #[derive(Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
+pub struct IncompletePreset {
+    pub file_name: String,
+    pub masks: Vec<String>,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct PresetImportResult {
     pub presets: Vec<PresetItem>,
     pub failures: Vec<PresetImportFailure>,
+    pub incomplete: Vec<IncompletePreset>,
 }
 
 fn get_presets_path(app_handle: &AppHandle) -> Result<std::path::PathBuf, String> {
@@ -607,7 +614,12 @@ fn read_preset_file_to_string(file_path: &str) -> Result<String, String> {
     fs::read_to_string(file_path).map_err(|e| e.to_string())
 }
 
-fn parse_preset_file(file_path: &str) -> Result<Vec<PresetItem>, String> {
+struct ParsedPresets {
+    items: Vec<PresetItem>,
+    incomplete_masks: Vec<String>,
+}
+
+fn parse_preset_file(file_path: &str) -> Result<ParsedPresets, String> {
     let lower_path = preset_file_display_name(file_path).to_lowercase();
     let content = read_preset_file_to_string(file_path)
         .map_err(|e| format!("Failed to read preset file: {}", e))?;
@@ -623,23 +635,41 @@ fn parse_preset_file(file_path: &str) -> Result<Vec<PresetItem>, String> {
     if !is_legacy {
         let preset_file: PresetFile = serde_json::from_str(&content)
             .map_err(|e| format!("Failed to parse preset file: {}", e))?;
-        return Ok(complete_base_looks(preset_file.presets));
+        return Ok(ParsedPresets {
+            items: complete_base_looks(preset_file.presets),
+            incomplete_masks: Vec::new(),
+        });
     }
 
-    let xmp_content = if lower_path.ends_with(".lrtemplate") {
-        if let Some(caps) = regex!(r#"(?s)s.xmp = "(.*)""#).captures(&content) {
-            caps.get(1)
-                .map(|m| m.as_str().replace(r#"\""#, r#"""#))
-                .unwrap_or(content)
-        } else {
-            content
-        }
+    let converted = if lower_path.ends_with(".lrtemplate") {
+        preset_converter::convert_template_to_preset(&content)?
     } else {
-        content
+        preset_converter::convert_xmp_to_preset(&content)?
     };
+    Ok(ParsedPresets {
+        items: vec![PresetItem::Preset(converted.preset)],
+        incomplete_masks: converted.incomplete_masks,
+    })
+}
 
-    let converted_preset = preset_converter::convert_xmp_to_preset(&xmp_content)?;
-    Ok(vec![PresetItem::Preset(converted_preset)])
+pub fn adjustments_from_file(file_path: &str) -> Result<Value, String> {
+    let parsed = parse_preset_file(file_path)?;
+    if !parsed.incomplete_masks.is_empty() {
+        log::warn!(
+            "Masks not fully converted in {}: {}",
+            file_path,
+            parsed.incomplete_masks.join(", ")
+        );
+    }
+    parsed
+        .items
+        .into_iter()
+        .find_map(|item| match item {
+            PresetItem::Preset(preset) => Some(preset),
+            PresetItem::Folder(folder) => folder.children.into_iter().next(),
+        })
+        .map(|preset| preset.adjustments)
+        .ok_or_else(|| format!("No preset found in {}", file_path))
 }
 
 fn merge_imported_items(
@@ -683,7 +713,7 @@ fn import_preset_file_into_library(
     file_path: &str,
     app_handle: AppHandle,
 ) -> Result<Vec<PresetItem>, String> {
-    let imported = parse_preset_file(file_path)?;
+    let imported = parse_preset_file(file_path)?.items;
 
     let mut current_presets = load_presets(app_handle.clone())?;
     let mut taken_names = collect_top_level_preset_names(&current_presets);
@@ -718,13 +748,20 @@ pub fn handle_import_presets_from_files(
     let mut taken_names = collect_top_level_preset_names(&current_presets);
 
     let mut failures: Vec<PresetImportFailure> = Vec::new();
+    let mut incomplete: Vec<IncompletePreset> = Vec::new();
     let mut library_changed = false;
 
     for file_path in &file_paths {
         match parse_preset_file(file_path) {
             Ok(imported) => {
-                library_changed |= !imported.is_empty();
-                merge_imported_items(&mut current_presets, &mut taken_names, imported);
+                library_changed |= !imported.items.is_empty();
+                merge_imported_items(&mut current_presets, &mut taken_names, imported.items);
+                if !imported.incomplete_masks.is_empty() {
+                    incomplete.push(IncompletePreset {
+                        file_name: preset_file_display_name(file_path),
+                        masks: imported.incomplete_masks,
+                    });
+                }
             }
             Err(error) => failures.push(PresetImportFailure {
                 file_name: preset_file_display_name(file_path),
@@ -740,6 +777,7 @@ pub fn handle_import_presets_from_files(
     Ok(PresetImportResult {
         presets: current_presets,
         failures,
+        incomplete,
     })
 }
 

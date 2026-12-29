@@ -3,6 +3,7 @@ pub mod culling;
 pub mod file_ops;
 pub mod folders;
 pub mod history;
+pub mod lightroom_masks;
 pub mod listing;
 pub mod preset_converter;
 pub mod presets;

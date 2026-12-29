@@ -12,7 +12,13 @@ import {
 } from '@dnd-kit/core';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { PresetImportFailure, PresetListType, usePresets, UserPreset } from '../../../hooks/usePresets';
+import {
+  IncompletePreset,
+  PresetImportFailure,
+  PresetListType,
+  usePresets,
+  UserPreset,
+} from '../../../hooks/usePresets';
 import { useContextMenu } from '../../../context/ContextMenuContext';
 import {
   CopyPlus,
@@ -53,6 +59,7 @@ import {
   CROP_GEOMETRY_KEYS,
   INITIAL_ADJUSTMENTS,
   MaskContainer,
+  normalizeMasks,
 } from '../../../utils/adjustments';
 import {
   cameraDisplayName,
@@ -159,10 +166,10 @@ const evaluateCurveY = (curve: Array<{ x: number; y: number }>, targetX: number)
 };
 
 const presetPatch = (preset: Preset): Partial<Adjustments> => {
-  const presetMasks = preset.adjustments.masks || [];
+  const { masks } = preset.adjustments;
   return {
     ...preset.adjustments,
-    ...(hasAiSubMasks(presetMasks) ? { masks: stripAiMaskResults(presetMasks) } : {}),
+    ...(masks ? { masks: stripAiMaskResults(normalizeMasks(masks)) } : {}),
   };
 };
 
@@ -957,7 +964,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
   const handleIntensityChange = useCallback(
     (preset: Preset, intensity: number) => {
       setPresetIntensity(intensity);
-      const { masks: presetMasks, ...presetAdjustments } = preset.adjustments;
+      const { masks: presetMasks, ...presetAdjustments } = presetPatch(preset);
       const defaults = getDefaultAdjustments();
       const mixed = mixAdjustments(presetAdjustments, intensity, defaults);
       const startWhiteBalance = defaults.whiteBalance ?? useEditorStore.getState().selectedImage?.asShotWhiteBalance;
@@ -978,7 +985,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
           if (currentMasks?.length) hiddenPresetMasks.current = currentMasks;
           mixed.masks = INITIAL_ADJUSTMENTS.masks;
         } else if (hiddenPresetMasks.current || !currentMasks?.length) {
-          const restoredMasks = hiddenPresetMasks.current || stripAiMaskResults(presetMasks);
+          const restoredMasks = hiddenPresetMasks.current || presetMasks;
           hiddenPresetMasks.current = null;
           resolveMasks = hasAiSubMasks(restoredMasks, true);
           mixed.masks = restoredMasks;
@@ -1133,7 +1140,7 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
         return;
       }
 
-      const { failures } = await importPresetsFromFiles(paths);
+      const { failures, incomplete } = await importPresetsFromFiles(paths);
 
       setFolderPreviewsGenerated(new Set<string>());
       setPreviews({});
@@ -1141,6 +1148,9 @@ export default function PresetsPanel({ onNavigateToCommunity }: PresetsPanelProp
       failures.forEach((failure: PresetImportFailure) => {
         console.error(`Failed to import ${failure.fileName}: ${failure.error}`);
         toast.error(t('editor.presets.toasts.importFailed', { fileName: failure.fileName, error: failure.error }));
+      });
+      incomplete.forEach(({ fileName, masks }: IncompletePreset) => {
+        toast.warning(t('editor.presets.toasts.importIncomplete', { fileName, masks: masks.join(', ') }));
       });
     } catch (error) {
       console.error('Failed to import presets:', error);

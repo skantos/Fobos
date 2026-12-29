@@ -382,6 +382,15 @@ export const debouncedSave = debounce((path: string, adjustmentsToSave: Adjustme
   });
 }, 300);
 
+export const aiResultBases = new WeakMap<Adjustments, Adjustments>();
+
+export const onlyAiResultsSince = (saved: Adjustments, current: Adjustments) => {
+  for (let at: Adjustments | undefined = current; at; at = aiResultBases.get(at)) {
+    if (at === saved) return true;
+  }
+  return false;
+};
+
 type CanvasToolState = Pick<
   EditorState,
   'isWbPickerActive' | 'isRelightPickerActive' | 'activeCenterMarker' | 'mixerPickerProperty' | 'keyPickerMaskId'

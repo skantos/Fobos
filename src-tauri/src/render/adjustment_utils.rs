@@ -181,6 +181,14 @@ pub fn default_adjustments(path: &std::path::Path) -> Value {
     adjustments
 }
 
+pub fn with_defaults(adjustments: &Value, path: &std::path::Path) -> Value {
+    if is_unedited(adjustments) {
+        default_adjustments(path)
+    } else {
+        adjustments.clone()
+    }
+}
+
 pub fn differs_from_default(adjustments: &Value, key: &str, path: &std::path::Path) -> bool {
     let factory = default_adjustment_values().and_then(|factory| factory.get(key));
     let overlay = crate::adjustments::develop_defaults::overlay(path);
